@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pradyumna Gudluru</title>
+<meta name="claude:search" content="Home page of a personal portfolio for an embedded systems engineer. A light graph-paper look with an animated oscilloscope, a boot-log intro, three project previews, an interactive simulator link and contact links.">
+<meta name="description" content="Embedded systems engineer and consultant. Firmware, real-time systems and hardware you can try in the browser.">
+<style>
+/* Layout idea: graph-paper notebook with one dark instrument panel (scope + boot log) as the playful focal point. */
+:root{
+  --bg:#f7f5ee; --paper:#fffdf8; --ink:#17211e; --mute:#5b6962; --line:#e1ddd0; --grid:#ece8da;
+  --teal:#0f7a78; --amber:#d98a1f; --panel:#0f1b19; --panel-ink:#cfe6dc; --panel-mute:#7fa092;
+  --font-body:'IBM Plex Sans',system-ui,sans-serif; --font-mono:'IBM Plex Mono',ui-monospace,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:16px/1.6 var(--font-body);background-color:var(--bg);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
+h1,h2,h3{text-wrap:balance;line-height:1.15;margin:0}
+a{color:var(--teal)}
+:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:5;background:rgba(247,245,238,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1040px;margin:0 auto;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px 24px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font:600 15px var(--font-body);color:var(--ink);text-decoration:none}
+.logo{width:30px;height:30px;border-radius:8px;background:var(--panel);display:grid;place-items:center}
+.top nav{display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center}
+.top nav a,.top nav .soon{font-size:14px;color:var(--mute);text-decoration:none}
+.top nav a:hover,.top nav a[aria-current]{color:var(--teal)}
+.top nav a[aria-current]{font-weight:600}
+.soon{opacity:.6;cursor:default}
+.soon i{font:500 10px var(--font-mono);font-style:normal;border:1px solid var(--line);border-radius:99px;padding:1px 6px;margin-left:5px;background:var(--paper)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.eyebrow{font:500 12px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin:0 0 10px}
+.btn{display:inline-block;padding:11px 18px;border-radius:8px;border:1.5px solid var(--ink);text-decoration:none;font-weight:600;font-size:15px;color:var(--ink);background:var(--paper);box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn.pri{background:var(--teal);color:#fff;border-color:var(--ink)}
+</style>
+<header class="top"><div class="in">
+  <a class="brand" href="./"><span class="logo" aria-hidden="true"><svg width="20" height="14" viewBox="0 0 20 14"><path d="M1 8h3l2-6 3 10 2-8 2 4h6" fill="none" stroke="#d98a1f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Pradyumna Gudluru</a>
+  <nav aria-label="Main">
+    <a href="./" aria-current="page">Home</a>
+    <a href="projects/">Projects</a>
+    <a href="workbench/">Workbench</a>
+    <a href="tinker-and-ponder/">Tinker &amp; Ponder</a>
+    <a href="about/">About</a>
+  </nav>
+</div></header>
+
+<main>
+<style>
+.hero{padding-block:56px 40px;display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center}
+@media (max-width:860px){.hero{grid-template-columns:1fr;padding-top:36px}}
+.hero h1{font-size:clamp(38px,7vw,64px);letter-spacing:-.03em;font-weight:700}
+.hero h1 em{font-style:normal;background:linear-gradient(transparent 62%,rgba(217,138,31,.35) 62%)}
+.hero .lead{font-size:19px;color:var(--mute);max-width:46ch;margin:18px 0 0}
+.cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:28px}
+.scope{background:var(--panel);border:1.5px solid var(--ink);border-radius:14px;box-shadow:6px 6px 0 var(--ink);overflow:hidden}
+.scope header{display:flex;justify-content:space-between;padding:9px 14px;font:500 11px var(--font-mono);color:var(--panel-mute);border-bottom:1px solid #223532}
+.scope canvas{display:block;width:100%;height:170px}
+.scope pre{margin:0;padding:12px 14px 14px;font:13px/1.65 var(--font-mono);color:var(--panel-ink);border-top:1px solid #223532;white-space:pre-wrap}
+.scope pre b{color:var(--amber);font-weight:500}
+.scope pre .ok{color:#6fe0a4}
+.cur{display:inline-block;width:8px;height:14px;background:var(--panel-ink);vertical-align:-2px;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+</style>
+<section class="wrap hero">
+  <div>
+    <p class="eyebrow">Embedded systems engineer · hardware to edge AI</p>
+    <h1>Embedded systems, <em>from the PCB to edge AI.</em></h1>
+    <p class="lead">I design boards, write drivers and real-time firmware, and run machine learning on the device. This site is where you can try my projects, not just read about them.</p>
+    <div class="cta"><a class="btn pri" href="workbench/">Try the simulators</a><a class="btn" href="#stack">See the stack</a></div>
+  </div>
+  <div class="scope" role="img" aria-label="Decorative oscilloscope showing a sensor wave and a servo PWM signal, with a short boot log about me">
+    <header><span>CH1 SENSOR · CH2 SERVO PWM</span><span>20 ms/div</span></header>
+    <canvas id="scope" width="640" height="340"></canvas>
+    <pre aria-hidden="false"><b>$</b> boot <span class="ok">ok</span>
+<b>name</b>    Pradyumna Gudluru
+<b>role</b>    embedded systems, full stack
+<b>works in</b> automotive · energy storage · wearables
+<b>now</b>     exploring agentic AI for hardware teams<span class="cur"></span></pre>
+  </div>
+</section>
+
+<style>
+.stack{display:grid;gap:0;border:1.5px solid var(--ink);border-radius:14px;overflow:hidden;box-shadow:5px 5px 0 var(--ink);background:var(--paper)}
+.layer{display:grid;grid-template-columns:150px 1fr;gap:6px 18px;padding:14px 18px;border-top:1.5px solid var(--ink);align-items:start}
+.layer:first-child{border-top:0}
+.layer .lab b{display:block;font:600 15px var(--font-body)}
+.layer .lab span{font:500 11px var(--font-mono);color:var(--mute);letter-spacing:.05em}
+.layer:nth-child(odd){background:#fbf9f1}
+.layer .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.layer .chips li{font:500 13px var(--font-mono);background:#fff;border:1px solid var(--line);border-radius:99px;padding:3px 10px}
+.layer .chips li.ai{border-color:var(--teal);color:var(--teal)}
+.layer.top{background:rgba(15,122,120,.08)!important}
+@media (max-width:640px){.layer{grid-template-columns:1fr}}
+.axis{display:flex;justify-content:space-between;font:500 11px var(--font-mono);color:var(--mute);margin:0 4px 8px;letter-spacing:.06em}
+.across{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:22px}
+.across .box{background:var(--paper);border:1.5px solid var(--ink);border-radius:12px;padding:14px 16px}
+.across h3{font:600 12px var(--font-mono);letter-spacing:.07em;text-transform:uppercase;color:var(--teal);margin:0 0 8px}
+.across .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.across .chips li{font:500 13px var(--font-mono);background:#f1eedf;border:1px solid var(--line);border-radius:99px;padding:3px 10px}
+.talents{margin:20px 0 0;color:var(--mute);font-size:15px}
+.talents b{color:var(--ink)}
+</style>
+<section id="stack" class="wrap block">
+  <div class="head"><div><p class="eyebrow">Skills and talents</p><h2>The whole stack, bottom to top</h2><p>I work at every layer of an embedded product, from the copper on the board to the model running on it.</p></div></div>
+  <div class="axis" aria-hidden="true"><span>TOP: APPLICATIONS</span><span>BOTTOM: SILICON</span></div>
+  <div class="stack">
+    <div class="layer top"><div class="lab"><b>Edge AI and applications</b><span>LAYER 6</span></div>
+      <ul class="chips"><li class="ai">Jetson Nano</li><li class="ai">OpenCV</li><li class="ai">CUDA</li><li class="ai">object detection (HOG, SVM)</li><li class="ai">multi-object tracking</li><li class="ai">Kalman sensor fusion</li><li class="ai">agentic AI (exploring)</li></ul></div>
+    <div class="layer"><div class="lab"><b>Connectivity</b><span>LAYER 5</span></div>
+      <ul class="chips"><li>BLE</li><li>encrypted links</li><li>CAN</li><li>CAN-FD</li><li>LIN</li><li>PCIe</li><li>UART</li></ul></div>
+    <div class="layer"><div class="lab"><b>Sensing and signals</b><span>LAYER 4</span></div>
+      <ul class="chips"><li>I2C and SPI sensors</li><li>SpO2</li><li>IMU</li><li>pressure and temperature</li><li>ADC</li><li>Kalman filtering</li><li>DSP</li></ul></div>
+    <div class="layer"><div class="lab"><b>Real-time systems</b><span>LAYER 3</span></div>
+      <ul class="chips"><li>FreeRTOS</li><li>bare-metal</li><li>Embedded Linux</li><li>rate-monotonic scheduling</li><li>semaphores and queues</li><li>interrupt-driven design</li><li>AUTOSAR</li></ul></div>
+    <div class="layer"><div class="lab"><b>Drivers and bring-up</b><span>LAYER 2</span></div>
+      <ul class="chips"><li>GPIO</li><li>timers</li><li>PWM</li><li>SPI / I2C / UART</li><li>Flash and EEPROM</li><li>JTAG</li><li>GDB</li><li>Trace-32</li></ul></div>
+    <div class="layer"><div class="lab"><b>Hardware and PCB</b><span>LAYER 1</span></div>
+      <ul class="chips"><li>schematic and layout</li><li>Altium</li><li>board bring-up</li><li>low-power design</li><li>oscilloscope debugging</li></ul></div>
+  </div>
+  <div class="across">
+    <div class="box"><h3>Languages</h3><ul class="chips"><li>Embedded C</li><li>C++</li><li>Python</li><li>C#</li><li>MATLAB</li><li>Assembly</li></ul></div>
+    <div class="box"><h3>Platforms</h3><ul class="chips"><li>TC377 TriCore</li><li>Cortex-M0/M3/M4</li><li>TIVA TM4C123</li><li>EFR32BG13</li><li>Jetson Nano</li></ul></div>
+    <div class="box"><h3>Quality and test</h3><ul class="chips"><li>ISO 26262</li><li>MISRA</li><li>FMEA</li><li>HIL / SIL</li><li>CANoe</li><li>test automation</li></ul></div>
+  </div>
+  <p class="talents"><b>Beyond the bench:</b> storytelling, story writing and poetry.</p>
+</section>
+
+<style>
+section.block{padding-block:36px 8px}
+h2{font-size:28px;letter-spacing:-.01em}
+.head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.head p{margin:6px 0 0;color:var(--mute);max-width:56ch}
+.more{font-weight:600;font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:22px}
+.card{background:var(--paper);border:1.5px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 var(--ink);display:flex;flex-direction:column;overflow:hidden;transition:transform .14s,box-shadow .14s;text-decoration:none;color:inherit}
+.card:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
+.art{height:130px;background:#f1eedf;border-bottom:1.5px solid var(--ink);display:grid;place-items:center}
+.art svg{width:150px;height:100px}
+.body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.body h3{font-size:19px}
+.body p{margin:0;color:var(--mute);font-size:15px}
+.num{margin-top:auto;padding-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+.num span{font:500 12px var(--font-mono);background:#f1eedf;border:1px solid var(--line);border-radius:99px;padding:3px 10px}
+.num span.hl{background:rgba(217,138,31,.2);border-color:var(--amber)}
+.go{font:600 14px var(--font-body);color:var(--teal);margin-top:6px}
+</style>
+<section id="projects" class="wrap block">
+  <div class="head"><div><p class="eyebrow">Selected projects</p><h2>Things I built and brought up</h2><p>Each one touches several layers of the stack. See them all on the <a href="projects/">Projects page</a>.</p></div></div>
+  <div class="cards">
+    <a class="card" href="workbench/robot-arm/">
+      <div class="art"><svg viewBox="0 0 150 100" aria-hidden="true"><rect x="10" y="84" width="130" height="8" rx="3" fill="#17211e"/><rect x="52" y="68" width="40" height="16" rx="3" fill="#17211e"/><path d="M72 68 L72 38 L112 22" fill="none" stroke="#0f7a78" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="72" cy="68" r="7" fill="#fffdf8" stroke="#17211e" stroke-width="2.5"/><circle cx="72" cy="38" r="6" fill="#fffdf8" stroke="#17211e" stroke-width="2.5"/><circle cx="114" cy="22" r="6" fill="#d98a1f" stroke="#17211e" stroke-width="2.5"/></svg></div>
+      <div class="body"><h3>Robot arm crane</h3><p>A hand-mounted motion sensor steers a two-servo arm, scheduled on FreeRTOS. You can tilt a virtual sensor and watch it run.</p>
+        <div class="num"><span class="hl">Live simulator</span><span>3 RTOS tasks</span><span>50 Hz PWM</span></div><span class="go">Open the simulator &rarr;</span></div>
+    </a>
+    <a class="card" href="workbench/ble-health/">
+      <div class="art"><svg viewBox="0 0 150 100" aria-hidden="true"><path d="M6 56h30l8-26 14 52 12-40 10 14h64" fill="none" stroke="#d98a1f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="124" cy="22" r="9" fill="none" stroke="#0f7a78" stroke-width="3"/><path d="M119 22a7 7 0 0 1 10 0M116 19a11 11 0 0 1 16 0" fill="none" stroke="#0f7a78" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+      <div class="body"><h3>Low-power BLE health monitor</h3><p>I designed the PCB, brought up the board and wrote the firmware, including sensor drivers and encrypted wireless telemetry.</p>
+        <div class="num"><span class="hl">Live simulator</span><span>SpO2</span><span>temperature</span><span>pressure</span></div><span class="go">Open the simulator &rarr;</span></div>
+    </a>
+    <a class="card" href="https://github.com/PradyumnaGudluru/GestureDisplay">
+      <div class="art"><svg viewBox="0 0 150 100" aria-hidden="true"><rect x="52" y="60" width="46" height="26" rx="5" fill="#17211e"/><circle cx="75" cy="73" r="6" fill="#d98a1f"/><path d="M52 50a32 32 0 0 1 46 0M40 38a50 50 0 0 1 70 0M28 26a68 68 0 0 1 94 0" fill="none" stroke="#0f7a78" stroke-width="4" stroke-linecap="round"/></svg></div>
+      <div class="body"><h3>Gesture-controlled display</h3><p>A gesture interface on a Cortex-M4, using an energy-mode and state-machine design to keep the sensor path efficient.</p>
+        <div class="num"><span class="hl">67% efficiency gain</span><span>APDS9960</span><span>encrypted BLE</span></div><span class="go">View on GitHub &rarr;</span></div>
+    </a>
+  </div>
+</section>
+
+<style>
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.tile{background:var(--paper);border:1.5px solid var(--ink);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit}
+.tile h3{font-size:17px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.tile p{margin:0;color:var(--mute);font-size:15px}
+.tile.live{box-shadow:4px 4px 0 var(--teal);transition:transform .12s}
+.tile.live:hover{transform:translate(-1px,-1px)}
+.tile.dim{border-style:dashed;border-color:#b9b4a3;background:transparent}
+.pill{font:500 11px var(--font-mono);border:1px solid var(--line);border-radius:99px;padding:2px 8px;background:var(--bg);color:var(--mute)}
+.pill.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+</style>
+<section class="wrap block">
+  <div class="head"><div><p class="eyebrow">Around the site</p><h2>More to explore</h2><p>I am building these pages one at a time.</p></div></div>
+  <div class="tiles">
+    <a class="tile live" href="workbench/"><h3>Workbench <span class="pill on">open</span></h3><p>Run my projects in the browser and test them with virtual sensors.</p></a>
+    <a class="tile live" href="tinker-and-ponder/"><h3>Tinker &amp; Ponder <span class="pill on">open</span></h3><p>What I tinker with on the bench and ponder afterwards: firmware notes and agentic AI for hardware teams.</p></a>
+    <a class="tile live" href="about/"><h3>About <span class="pill on">open</span></h3><p>My story, a timeline of education and experience, and how to get in touch.</p></a>
+  </div>
+</section>
+
+</main>
+<footer><div style="display:flex;flex-wrap:wrap;gap:8px 20px;margin-bottom:10px"><a href="https://github.com/PradyumnaGudluru">GitHub</a><a href="https://www.linkedin.com/in/pradyumna-gudluru">LinkedIn</a><a href="mailto:ram.gudluru@gmail.com">ram.gudluru@gmail.com</a></div>&copy; 2026 Pradyumna Gudluru. Opinions and projects are my own.</footer>
+
+<script>
+(function(){
+  const cv=document.getElementById('scope'),x=cv.getContext('2d'),W=cv.width,H=cv.height;
+  const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function draw(t){
+    x.fillStyle='#0f1b19';x.fillRect(0,0,W,H);
+    x.strokeStyle='#1d3430';x.lineWidth=1;
+    for(let i=1;i<10;i++){x.beginPath();x.moveTo(i*W/10,0);x.lineTo(i*W/10,H);x.stroke();}
+    for(let j=1;j<6;j++){x.beginPath();x.moveTo(0,j*H/6);x.lineTo(W,j*H/6);x.stroke();}
+    // CH1: noisy sensor sine
+    x.strokeStyle='#d98a1f';x.lineWidth=2.4;x.beginPath();
+    for(let i=0;i<=W;i+=3){const k=(i+t*0.06)/W*Math.PI*4;const y=H*0.30+Math.sin(k)*H*0.16+Math.sin(k*5.3)*H*0.012;i?x.lineTo(i,y):x.moveTo(i,y);}
+    x.stroke();
+    // CH2: PWM whose pulse width follows the slow sine
+    x.strokeStyle='#4fd1c5';x.lineWidth=2.4;x.beginPath();
+    const per=W/5,base=H*0.92,hi=H*0.62;let px=-((t*0.06)%per);
+    for(let n=-1;n<7;n++){
+      const cx=px+n*per;const phase=(cx+t*0.06)/W*Math.PI*4;
+      const duty=0.5+0.28*Math.sin(phase);const w=per*duty;
+      x.moveTo(cx,base);x.lineTo(cx,hi);x.lineTo(cx+w,hi);x.lineTo(cx+w,base);x.lineTo(cx+per,base);
+    }
+    x.stroke();
+    x.font='500 18px IBM Plex Mono, monospace';x.fillStyle='#d98a1f';x.fillText('CH1',10,24);x.fillStyle='#4fd1c5';x.fillText('CH2',10,H-10);
+  }
+  draw(1200);
+  if(!still){let s=performance.now();(function loop(now){draw(now-s+1200);requestAnimationFrame(loop);})(s);}
+})();
+</script>
+</body>
+</html>

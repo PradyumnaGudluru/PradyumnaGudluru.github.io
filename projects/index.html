@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projects, Pradyumna Gudluru</title>
+<meta name="claude:search" content="Projects by an embedded systems engineer: battery management firmware, automotive body control, SSD firmware tooling, a FreeRTOS robot arm with a live simulator, a BLE health monitor and a gesture display.">
+<style>
+/* Layout idea: same graph-paper notebook as the home page; a single vertical timeline with a teal work lane and an amber education lane. */
+:root{
+  --bg:#f7f5ee; --paper:#fffdf8; --ink:#17211e; --mute:#5b6962; --line:#e1ddd0; --grid:#ece8da;
+  --teal:#0f7a78; --amber:#d98a1f; --panel:#0f1b19; --panel-ink:#cfe6dc; --panel-mute:#7fa092;
+  --font-body:'IBM Plex Sans',system-ui,sans-serif; --font-mono:'IBM Plex Mono',ui-monospace,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:16px/1.6 var(--font-body);background-color:var(--bg);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
+h1,h2,h3{text-wrap:balance;line-height:1.15;margin:0}
+a{color:var(--teal)}
+:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:5;background:rgba(247,245,238,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1040px;margin:0 auto;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px 24px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font:600 15px var(--font-body);color:var(--ink);text-decoration:none}
+.logo{width:30px;height:30px;border-radius:8px;background:var(--panel);display:grid;place-items:center}
+.top nav{display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center}
+.top nav a,.top nav .soon{font-size:14px;color:var(--mute);text-decoration:none}
+.top nav a:hover,.top nav a[aria-current]{color:var(--teal)}
+.top nav a[aria-current]{font-weight:600}
+.soon{opacity:.6;cursor:default}
+.soon i{font:500 10px var(--font-mono);font-style:normal;border:1px solid var(--line);border-radius:99px;padding:1px 6px;margin-left:5px;background:var(--paper)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.eyebrow{font:500 12px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin:0 0 10px}
+.btn{display:inline-block;padding:10px 16px;border-radius:8px;border:1.5px solid var(--ink);text-decoration:none;font-weight:600;font-size:15px;color:var(--ink);background:var(--paper);box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s;cursor:pointer;font-family:var(--font-body)}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn.pri{background:var(--teal);color:#fff}
+</style>
+<header class="top"><div class="in">
+  <a class="brand" href="../"><span class="logo" aria-hidden="true"><svg width="20" height="14" viewBox="0 0 20 14"><path d="M1 8h3l2-6 3 10 2-8 2 4h6" fill="none" stroke="#d98a1f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Pradyumna Gudluru</a>
+  <nav aria-label="Main">
+    <a href="../">Home</a>
+    <a href="./" aria-current="page">Projects</a>
+    <a href="../workbench/">Workbench</a>
+    <a href="../tinker-and-ponder/">Tinker &amp; Ponder</a>
+    <a href="../about/">About</a>
+  </nav>
+</div></header>
+
+<main>
+<style>
+.intro{padding-block:52px 10px}
+.intro h1{font-size:clamp(32px,6vw,48px);letter-spacing:-.025em;font-weight:700}
+.intro p{margin:12px 0 0;color:var(--mute);font-size:18px;max-width:62ch}
+.grp{padding-block:34px 6px}
+.grp h2{font-size:26px;letter-spacing:-.01em}
+.grp .sub{margin:6px 0 20px;color:var(--mute);max-width:60ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:22px}
+.card{background:var(--paper);border:1.5px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 var(--ink);display:flex;flex-direction:column;overflow:hidden;text-decoration:none;color:inherit}
+a.card{transition:transform .14s,box-shadow .14s}
+a.card:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
+.art{height:130px;background:#f1eedf;border-bottom:1.5px solid var(--ink);display:grid;place-items:center}
+.art svg{width:150px;height:100px}
+.body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.body h3{font-size:19px}
+.body .org{margin:0;font:500 12px var(--font-mono);letter-spacing:.04em;color:var(--mute)}
+.body p{margin:0;color:var(--mute);font-size:15px}
+.num{margin-top:auto;padding-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+.num span{font:500 12px var(--font-mono);background:#f1eedf;border:1px solid var(--line);border-radius:99px;padding:3px 10px}
+.num span.hl{background:rgba(217,138,31,.2);border-color:var(--amber)}
+.go{font:600 14px var(--font-body);color:var(--teal);margin-top:6px}
+.more{margin-top:26px;border:1.5px dashed #b9b4a3;border-radius:12px;padding:16px 18px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.more p{margin:0;color:var(--mute);max-width:56ch}
+.bdg{display:inline-block;font:600 11px var(--font-mono);letter-spacing:.04em;padding:2px 7px;margin-right:8px;border:1.5px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink);vertical-align:1px}
+</style>
+<section class="wrap intro">
+  <p class="eyebrow">Projects</p>
+  <h1>Things I built, broke and fixed.</h1>
+  <p>From production firmware to coursework builds. Where I can share the code or a live demo, there is a link. Employer work is described at a high level only.</p>
+</section>
+
+<section class="wrap grp" aria-labelledby="g1">
+  <h2 id="g1">Professional work</h2>
+  <p class="sub">Shipped, safety-conscious firmware and the tooling around it.</p>
+  <div class="cards">
+    <div class="card">
+      <div class="art"><svg viewBox="0 0 150 100" aria-hidden="true"><rect x="14" y="40" width="22" height="34" rx="3" fill="none" stroke="#17211e" stroke-width="3"/><rect x="40" y="40" width="22" height="34" rx="3" fill="none" stroke="#17211e" stroke-width="3"/><rect x="66" y="40" width="22" height="34" rx="3" fill="none" stroke="#17211e" stroke-width="3"/><path d="M25 74v-14M51 74v-22M77 74v-30" stroke="#0f7a78" stroke-width="6" stroke-linecap="round"/><rect x="104" y="34" width="32" height="32" rx="4" fill="#17211e"/><path d="M110 28v6M120 28v6M130 28v6M110 66v6M120 66v6M130 66v6" stroke="#17211e" stroke-width="3"/><circle cx="120" cy="50" r="5" fill="#d98a1f"/><path d="M88 50h16" stroke="#d98a1f" stroke-width="3"/></svg></div>
+      <div class="body"><p class="org"><span class="bdg">ADI</span>2023 to present</p><h3>Battery management firmware platform</h3><p>Real-time C and C++ firmware for an automotive-grade processor, from board bring-up of SPI, I2C, UART, CAN-FD, power and memory to customer release.</p>
+        <div class="num"><span class="hl">PoC accepted for production</span><span>CAN-FD</span><span>ISO 26262</span></div></div>
+    </div>
+    <div class="card">
+      <div class="art"><svg viewBox="0 0 150 100" aria-hidden="true"><rect x="10" y="26" width="64" height="48" rx="6" fill="none" stroke="#17211e" stroke-width="3"/><path d="M22 50h40" stroke="#0f7a78" stroke-width="5" stroke-linecap="round"/><rect x="92" y="26" width="48" height="48" rx="4" fill="#17211e"/><path d="M102 40h28M102 50h20M102 60h28" stroke="#d98a1f" stroke-width="3" stroke-linecap="round"/><path d="M74 50h18" stroke="#d98a1f" stroke-width="3" stroke-dasharray="4 4"/></svg></div>
+      <div class="body"><p class="org"><span class="bdg">ADI</span>2023 to present</p><h3>HIL and SIL validation frameworks</h3><p>CANoe hardware-in-the-loop and MATLAB software-in-the-loop setups that let the team test firmware before hardware existed. Adopted as the standard pre-silicon step.</p>
+        <div class="num"><span>CANoe</span><span>MATLAB</span><span>Python</span><span>C#</span></div></div>
+    </div>
+    <div class="card">
+      <div class="art"><svg viewBox="0 0 150 100" aria-hidden="true"><rect x="42" y="14" width="66" height="72" rx="18" fill="none" stroke="#17211e" stroke-width="3"/><rect x="52" y="22" width="46" height="16" rx="6" fill="#0f7a78"/><rect x="52" y="64" width="46" height="14" rx="6" fill="#0f7a78"/><circle cx="48" cy="20" r="4" fill="#d98a1f"/><circle cx="102" cy="20" r="4" fill="#d98a1f"/><rect x="28" y="38" width="12" height="14" rx="3" fill="#17211e"/><rect x="110" y="38" width="12" height="14" rx="3" fill="#17211e"/></svg></div>
+      <div class="body"><p class="org"><span class="bdg">MOBIS</span>2018 to 2021</p><h3>Body control module features</h3><p>Lighting, mirrors, wipers, door locks, smart key and park distance warning for an integrated body unit. Prototyped in Simulink and auto-generated with Embedded Coder.</p>
+        <div class="num"><span class="hl">Production in 2 car models</span><span>AUTOSAR</span><span>CAN / LIN</span></div></div>
+    </div>
+    <div class="card">
+      <div class="art"><svg viewBox="0 0 150 100" aria-hidden="true"><rect x="22" y="24" width="106" height="52" rx="6" fill="none" stroke="#17211e" stroke-width="3"/><rect x="32" y="34" width="20" height="32" rx="2" fill="#17211e"/><rect x="58" y="34" width="20" height="32" rx="2" fill="#17211e"/><rect x="84" y="34" width="20" height="32" rx="2" fill="#17211e"/><path d="M110 40v22" stroke="#d98a1f" stroke-width="6" stroke-linecap="round"/><path d="M40 84h70" stroke="#0f7a78" stroke-width="3" stroke-dasharray="3 5"/></svg></div>
+      <div class="body"><p class="org"><span class="bdg">SLD</span>May to Dec 2022</p><h3>SSD firmware test tooling</h3><p>Random-number generators for testing read-disturb features, NAND statistics parsers, and IOPS and QoS checkout analysis across workloads.</p>
+        <div class="num"><span>PCIe NVMe</span><span>NAND</span><span>Test automation</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap grp" aria-labelledby="g2">
+  <h2 id="g2">Capstones and coursework</h2>
+  <p class="sub">Built at CU Boulder: hardware, firmware and vision, end to end.</p>
+  <div class="cards">
+    <a class="card" href="../workbench/robot-arm/">
+      <div class="art"><svg viewBox="0 0 150 100" aria-hidden="true"><rect x="10" y="84" width="130" height="8" rx="3" fill="#17211e"/><rect x="52" y="68" width="40" height="16" rx="3" fill="#17211e"/><path d="M72 68 L72 38 L112 22" fill="none" stroke="#0f7a78" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="72" cy="68" r="7" fill="#fffdf8" stroke="#17211e" stroke-width="2.5"/><circle cx="72" cy="38" r="6" fill="#fffdf8" stroke="#17211e" stroke-width="2.5"/><circle cx="114" cy="22" r="6" fill="#d98a1f" stroke="#17211e" stroke-width="2.5"/></svg></div>
+      <div class="body"><p class="org"><span class="bdg">CU</span>Real-Time Embedded Systems</p><h3>Robot arm crane</h3><p>A hand-mounted motion sensor steers a two-servo arm, scheduled on FreeRTOS. You can tilt a virtual sensor and watch it run.</p>
+        <div class="num"><span class="hl">Live simulator</span><span>3 RTOS tasks</span><span>50 Hz PWM</span></div><span class="go">Open the simulator &rarr;</span></div>
+    </a>
+    <a class="card" href="../workbench/ble-health/">
+      <div class="art"><svg viewBox="0 0 150 100" aria-hidden="true"><path d="M6 56h30l8-26 14 52 12-40 10 14h64" fill="none" stroke="#d98a1f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="124" cy="22" r="9" fill="none" stroke="#0f7a78" stroke-width="3"/><path d="M119 22a7 7 0 0 1 10 0M116 19a11 11 0 0 1 16 0" fill="none" stroke="#0f7a78" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+      <div class="body"><p class="org"><span class="bdg">CU</span>Low-Power Embedded Design</p><h3>Low-power BLE health monitor</h3><p>I designed the PCB, brought up the board and wrote the firmware, including sensor drivers and encrypted wireless telemetry.</p>
+        <div class="num"><span class="hl">Live simulator</span><span>SpO2</span><span>temperature</span><span>pressure</span></div><span class="go">Open the simulator &rarr;</span></div>
+    </a>
+    <a class="card" href="../workbench/gesture/">
+      <div class="art"><svg viewBox="0 0 150 100" aria-hidden="true"><rect x="52" y="60" width="46" height="26" rx="5" fill="#17211e"/><circle cx="75" cy="73" r="6" fill="#d98a1f"/><path d="M52 50a32 32 0 0 1 46 0M40 38a50 50 0 0 1 70 0M28 26a68 68 0 0 1 94 0" fill="none" stroke="#0f7a78" stroke-width="4" stroke-linecap="round"/></svg></div>
+      <div class="body"><p class="org"><span class="bdg">CU</span>Embedded Sensors and Motors</p><h3>Gesture-controlled display</h3><p>A gesture interface on a Cortex-M4, using an energy-mode and state-machine design to keep the sensor path efficient.</p>
+        <div class="num"><span class="hl">Live simulator</span><span>67% efficiency gain</span><span>APDS9960</span><span>encrypted BLE</span></div><span class="go">Open the simulator &rarr;</span></div>
+    </a>
+    <div class="card">
+      <div class="art"><svg viewBox="0 0 150 100" aria-hidden="true"><rect x="20" y="18" width="110" height="64" rx="6" fill="none" stroke="#17211e" stroke-width="3"/><rect x="58" y="32" width="38" height="34" rx="3" fill="none" stroke="#d98a1f" stroke-width="3" stroke-dasharray="5 3"/><path d="M77 66v8M66 74h22" stroke="#0f7a78" stroke-width="3" stroke-linecap="round"/><circle cx="77" cy="49" r="5" fill="#0f7a78"/></svg></div>
+      <div class="body"><p class="org"><span class="bdg">CU</span>Research assistant, 2022 to 2023</p><h3>Embedded computer vision</h3><p>Real-time object detection and tracking on a Jetson Nano, using HOG and SVM, OpenCV and CUDA, with Kalman-filter sensor fusion.</p>
+        <div class="num"><span>Jetson Nano</span><span>OpenCV</span><span>CUDA</span><span>Kalman filter</span></div></div>
+    </div>
+    <a class="card" href="https://github.com/PradyumnaGudluru/Face_Tracker">
+      <div class="art"><svg viewBox="0 0 150 100" aria-hidden="true"><ellipse cx="75" cy="50" rx="22" ry="28" fill="none" stroke="#17211e" stroke-width="3"/><circle cx="66" cy="44" r="3" fill="#17211e"/><circle cx="84" cy="44" r="3" fill="#17211e"/><path d="M66 60q9 7 18 0" fill="none" stroke="#17211e" stroke-width="3" stroke-linecap="round"/><path d="M44 28v-10h10M106 28v-10H96M44 72v10h10M106 72v10H96" fill="none" stroke="#d98a1f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M75 8v8M75 84v8M20 50h8M122 50h8" stroke="#0f7a78" stroke-width="3" stroke-linecap="round"/></svg></div>
+      <div class="body"><p class="org"><span class="bdg">CU</span>Embedded Machine Vision and Intelligent Automation</p><h3>Face tracker</h3><p>Final project for the course, built as a team. The repository covers camera calibration, a face model and benchmarking, with a full project report.</p>
+        <div class="num"><span>Machine vision</span><span>Calibration</span><span>Benchmarking</span></div><span class="go">View on GitHub &rarr;</span></div>
+    </a>
+    <a class="card" href="https://github.com/PradyumnaGudluru/vision_guided_picker">
+      <div class="art"><svg viewBox="0 0 150 100" aria-hidden="true"><rect x="8" y="86" width="134" height="6" rx="3" fill="#17211e"/><rect x="22" y="72" width="30" height="14" rx="3" fill="#17211e"/><path d="M37 72V46L86 30" fill="none" stroke="#0f7a78" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="37" cy="46" r="5" fill="#fffdf8" stroke="#17211e" stroke-width="2.5"/><path d="M86 30l10 12" stroke="#17211e" stroke-width="3" stroke-linecap="round"/><circle cx="108" cy="72" r="14" fill="#d98a1f" stroke="#17211e" stroke-width="2.5"/><path d="M108 58q4-8 10-8" fill="none" stroke="#0f7a78" stroke-width="3" stroke-linecap="round"/></svg></div>
+      <div class="body"><p class="org"><span class="bdg">CU</span>Machine Learning</p><h3>Vision-guided picker</h3><p>A simulated orange-picking robot. A UR5e arm in Webots is driven through ROS and MoveIt, with a vision script that finds the fruit. A poster and a report are in the repo.</p>
+        <div class="num"><span>UR5e</span><span>Webots</span><span>ROS</span><span>MoveIt</span></div><span class="go">View on GitHub &rarr;</span></div>
+    </a>
+  </div>
+  <div class="more"><p>More builds, including PCB design exercises and other coursework, live in my GitHub repositories.</p><a class="btn" href="https://github.com/PradyumnaGudluru">Browse GitHub</a></div>
+</section>
+
+<style>
+.contact{margin:48px 0 0;background:var(--panel);color:var(--panel-ink);border:1.5px solid var(--ink);border-radius:16px;box-shadow:6px 6px 0 var(--ink);padding:26px;display:grid;gap:12px}
+.contact h2{color:#fff;font-size:26px}
+.contact p{margin:0;color:var(--panel-ink);max-width:56ch}
+.contact .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.contact .btn{background:var(--amber);color:#17211e;border-color:#000;box-shadow:3px 3px 0 #000}
+.contact .btn.alt{background:transparent;color:var(--panel-ink);border-color:var(--panel-mute);box-shadow:none}
+.mail{font:500 15px var(--font-mono);color:#fff}
+footer{max-width:1040px;margin:0 auto;padding:34px 20px 52px;color:var(--mute);font-size:14px}
+</style>
+<section class="wrap" id="contact">
+  <div class="contact">
+    <h2>Get in touch</h2>
+    <p>The easiest way to reach me is email or LinkedIn.</p>
+    <div class="row"><a class="btn" href="mailto:ram.gudluru@gmail.com">Email</a><a class="btn alt" href="https://www.linkedin.com/in/pradyumna-gudluru">LinkedIn</a><a class="btn alt" href="https://github.com/PradyumnaGudluru">GitHub</a><span class="mail">ram.gudluru@gmail.com</span></div>
+  </div>
+</section>
+</main>
+<footer>&copy; 2026 Pradyumna Gudluru. Opinions and projects are my own.</footer>
+
+
+</body>
+</html>

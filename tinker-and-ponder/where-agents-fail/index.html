@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where agents fail in embedded work, Pradyumna Gudluru</title>
+<meta name="claude:search" content="Where agents fail in embedded work. Trust an agent in proportion to the evidence it shows.">
+<style>
+/* Layout idea: same graph-paper notebook as the home page; a single vertical timeline with a teal work lane and an amber education lane. */
+:root{
+  --bg:#f7f5ee; --paper:#fffdf8; --ink:#17211e; --mute:#5b6962; --line:#e1ddd0; --grid:#ece8da;
+  --teal:#0f7a78; --amber:#d98a1f; --panel:#0f1b19; --panel-ink:#cfe6dc; --panel-mute:#7fa092;
+  --font-body:'IBM Plex Sans',system-ui,sans-serif; --font-mono:'IBM Plex Mono',ui-monospace,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:16px/1.6 var(--font-body);background-color:var(--bg);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
+h1,h2,h3{text-wrap:balance;line-height:1.15;margin:0}
+a{color:var(--teal)}
+:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:5;background:rgba(247,245,238,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1040px;margin:0 auto;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px 24px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font:600 15px var(--font-body);color:var(--ink);text-decoration:none}
+.logo{width:30px;height:30px;border-radius:8px;background:var(--panel);display:grid;place-items:center}
+.top nav{display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center}
+.top nav a,.top nav .soon{font-size:14px;color:var(--mute);text-decoration:none}
+.top nav a:hover,.top nav a[aria-current]{color:var(--teal)}
+.top nav a[aria-current]{font-weight:600}
+.soon{opacity:.6;cursor:default}
+.soon i{font:500 10px var(--font-mono);font-style:normal;border:1px solid var(--line);border-radius:99px;padding:1px 6px;margin-left:5px;background:var(--paper)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.eyebrow{font:500 12px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin:0 0 10px}
+.btn{display:inline-block;padding:10px 16px;border-radius:8px;border:1.5px solid var(--ink);text-decoration:none;font-weight:600;font-size:15px;color:var(--ink);background:var(--paper);box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s;cursor:pointer;font-family:var(--font-body)}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn.pri{background:var(--teal);color:#fff}
+</style>
+<header class="top"><div class="in">
+  <a class="brand" href="../../"><span class="logo" aria-hidden="true"><svg width="20" height="14" viewBox="0 0 20 14"><path d="M1 8h3l2-6 3 10 2-8 2 4h6" fill="none" stroke="#d98a1f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Pradyumna Gudluru</a>
+  <nav aria-label="Main">
+    <a href="../../">Home</a>
+    <a href="../../projects/">Projects</a>
+    <a href="../../workbench/">Workbench</a>
+    <a href="../" aria-current="page">Tinker &amp; Ponder</a>
+    <a href="../../about/">About</a>
+  </nav>
+</div></header>
+
+<main>
+<style>
+.post{padding-block:44px 6px;max-width:720px}
+.back{display:inline-block;margin-bottom:18px;font:500 14px var(--font-mono);text-decoration:none}
+.post h1{font-size:clamp(28px,5.4vw,42px);letter-spacing:-.02em;font-weight:700}
+.post .lead{margin:14px 0 0;color:var(--ink);font-size:19px;line-height:1.55}
+.inshort{margin:22px 0 0;border:1.5px solid var(--ink);border-radius:12px;background:var(--paper);box-shadow:4px 4px 0 var(--teal);padding:14px 16px}
+.inshort b{font:600 12px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--teal);display:block;margin-bottom:6px}
+.inshort ul{margin:0;padding-left:20px}.inshort li{margin:3px 0}
+.fig{margin:24px 0;border:1.5px solid var(--ink);border-radius:12px;background:var(--paper);box-shadow:4px 4px 0 var(--ink);padding:12px 10px 8px}
+.fig svg{width:100%;height:auto;display:block}
+.fig .m{font-family:var(--font-mono)}
+.fig text{font-family:var(--font-body)}
+.fig text.m{font-family:var(--font-mono)}
+.fig figcaption{font:500 13px var(--font-mono);color:var(--mute);padding:8px 6px 0;text-align:center}
+.prose{margin-top:8px;font-size:17px}
+.prose h2{font-size:22px;margin:30px 0 8px;letter-spacing:-.01em}
+.prose p{margin:0 0 14px}
+.prose ul,.prose ol{margin:0 0 14px;padding-left:22px}
+.prose li{margin-bottom:6px}
+.tw{overflow-x:auto;margin:22px 0 18px;border:1.5px solid var(--ink);border-radius:12px;background:var(--paper);box-shadow:4px 4px 0 var(--ink)}
+.tw table{border-collapse:collapse;min-width:640px;width:100%;font-size:15px}
+.tw th,.tw td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+.tw th{font:600 12px var(--font-mono);letter-spacing:.05em;text-transform:uppercase;background:#f1eedf}
+.tw tr:last-child td{border-bottom:0}
+.take{margin:30px 0 0;border:1.5px solid var(--ink);border-left:6px solid var(--amber);border-radius:10px;background:var(--paper);padding:14px 16px;box-shadow:4px 4px 0 var(--ink)}
+.take b{font:600 12px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--teal);display:block;margin-bottom:4px}
+.take p{margin:0}
+footer{max-width:1040px;margin:0 auto;padding:34px 20px 52px;color:var(--mute);font-size:14px}
+@media (max-width:640px){.tw{box-shadow:none;border:0;background:transparent}.tw table{min-width:0}.tw thead{display:none}.tw tr{display:block;background:var(--paper);border:1.5px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink);padding:10px 14px;margin-bottom:16px}.tw td{display:block;border:0;padding:4px 0}.tw td::before{content:attr(data-label);display:block;font:600 11px var(--font-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--teal)}}
+</style>
+<article class="wrap post">
+  <a class="back" href="../">&larr; Tinker &amp; Ponder</a>
+  <p class="eyebrow">Agentic AI one-pagers</p>
+  <h1>Where agents fail in embedded work</h1>
+  <p class="lead">Agents are impressive, and in embedded work they fail in predictable ways. Each failure has a matching guardrail.</p>
+  <div class="inshort"><b>The short version</b><ul><li>Agents make up details and can't see the hardware.</li><li>They miss rare timing bugs and quirks that live in errata.</li><li>Ask for evidence, and keep a human in charge of anything near safety.</li></ul>
+</div>
+  <figure class="fig"><svg viewBox="0 0 360 240" role="img" aria-label="Five ways an agent goes wrong in embedded work, each matched with a guardrail"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L7 4L0 8z" fill="#17211e"/></marker></defs><text x="80" y="10" font-size="1" text-anchor="middle" font-weight="400" fill="#17211e"></text><rect x="4" y="8" width="156" height="34" rx="8" fill="#fbebd0" stroke="#d98a1f" stroke-width="1.5"/><text x="82.0" y="29.2" font-size="12" text-anchor="middle" font-weight="600" fill="#17211e">Invents register names</text><line x1="164" y1="25" x2="196" y2="25" stroke="#17211e" stroke-width="1.8" marker-end="url(#ah)"/><rect x="200" y="8" width="156" height="34" rx="8" fill="#dff0ee" stroke="#0f7a78" stroke-width="1.5"/><text x="278.0" y="29.2" font-size="12" text-anchor="middle" font-weight="600" fill="#17211e">Cite the datasheet page</text><rect x="4" y="54" width="156" height="34" rx="8" fill="#fbebd0" stroke="#d98a1f" stroke-width="1.5"/><text x="82.0" y="75.2" font-size="12" text-anchor="middle" font-weight="600" fill="#17211e">Can't see the hardware</text><line x1="164" y1="71" x2="196" y2="71" stroke="#17211e" stroke-width="1.8" marker-end="url(#ah)"/><rect x="200" y="54" width="156" height="34" rx="8" fill="#dff0ee" stroke="#0f7a78" stroke-width="1.5"/><text x="278.0" y="75.2" font-size="12" text-anchor="middle" font-weight="600" fill="#17211e">Attach log or scope proof</text><rect x="4" y="100" width="156" height="34" rx="8" fill="#fbebd0" stroke="#d98a1f" stroke-width="1.5"/><text x="82.0" y="121.2" font-size="12" text-anchor="middle" font-weight="600" fill="#17211e">Misses rare timing bugs</text><line x1="164" y1="117" x2="196" y2="117" stroke="#17211e" stroke-width="1.8" marker-end="url(#ah)"/><rect x="200" y="100" width="156" height="34" rx="8" fill="#dff0ee" stroke="#0f7a78" stroke-width="1.5"/><text x="278.0" y="121.2" font-size="12" text-anchor="middle" font-weight="600" fill="#17211e">Rerun under stress</text><rect x="4" y="146" width="156" height="34" rx="8" fill="#fbebd0" stroke="#d98a1f" stroke-width="1.5"/><text x="82.0" y="167.2" font-size="12" text-anchor="middle" font-weight="600" fill="#17211e">Blind to errata</text><line x1="164" y1="163" x2="196" y2="163" stroke="#17211e" stroke-width="1.8" marker-end="url(#ah)"/><rect x="200" y="146" width="156" height="34" rx="8" fill="#dff0ee" stroke="#0f7a78" stroke-width="1.5"/><text x="278.0" y="167.2" font-size="12" text-anchor="middle" font-weight="600" fill="#17211e">Feed it the errata</text><rect x="4" y="192" width="156" height="34" rx="8" fill="#fbebd0" stroke="#d98a1f" stroke-width="1.5"/><text x="82.0" y="213.2" font-size="12" text-anchor="middle" font-weight="600" fill="#17211e">Sounds sure when wrong</text><line x1="164" y1="209" x2="196" y2="209" stroke="#17211e" stroke-width="1.8" marker-end="url(#ah)"/><rect x="200" y="192" width="156" height="34" rx="8" fill="#dff0ee" stroke="#0f7a78" stroke-width="1.5"/><text x="278.0" y="213.2" font-size="12" text-anchor="middle" font-weight="600" fill="#17211e">A human signs off</text></svg><figcaption>Each failure on the left has a guardrail on the right.</figcaption></figure>
+  <div class="prose">
+<h2>Five ways it goes wrong</h2>
+<p>Agents invent register names and bit fields. They can't see the hardware. They struggle with timing and race bugs that don't reproduce. They are blind to errata and board quirks unless you supply them. And they sound confident even when wrong.</p>
+<h2>The guardrails</h2>
+<p>Ground every answer in the datasheet. Require evidence such as log lines or scope screenshots. Keep access read-only by default. And require human sign-off on anything near safety.</p>
+  <div class="take"><b>Takeaway</b><p>Trust an agent in proportion to the evidence it shows.</p></div>
+  </div>
+</article>
+</main>
+<footer>&copy; 2026 Pradyumna Gudluru. Opinions and projects are my own.</footer>
+
+
+</body>
+</html>

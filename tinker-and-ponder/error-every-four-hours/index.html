@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The communication error that showed up once every four hours, Pradyumna Gudluru</title>
+<meta name="claude:search" content="The communication error that showed up once every four hours. Stress turns a rare bug into a frequent one.">
+<style>
+/* Layout idea: same graph-paper notebook as the home page; a single vertical timeline with a teal work lane and an amber education lane. */
+:root{
+  --bg:#f7f5ee; --paper:#fffdf8; --ink:#17211e; --mute:#5b6962; --line:#e1ddd0; --grid:#ece8da;
+  --teal:#0f7a78; --amber:#d98a1f; --panel:#0f1b19; --panel-ink:#cfe6dc; --panel-mute:#7fa092;
+  --font-body:'IBM Plex Sans',system-ui,sans-serif; --font-mono:'IBM Plex Mono',ui-monospace,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:16px/1.6 var(--font-body);background-color:var(--bg);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
+h1,h2,h3{text-wrap:balance;line-height:1.15;margin:0}
+a{color:var(--teal)}
+:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:5;background:rgba(247,245,238,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1040px;margin:0 auto;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px 24px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font:600 15px var(--font-body);color:var(--ink);text-decoration:none}
+.logo{width:30px;height:30px;border-radius:8px;background:var(--panel);display:grid;place-items:center}
+.top nav{display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center}
+.top nav a,.top nav .soon{font-size:14px;color:var(--mute);text-decoration:none}
+.top nav a:hover,.top nav a[aria-current]{color:var(--teal)}
+.top nav a[aria-current]{font-weight:600}
+.soon{opacity:.6;cursor:default}
+.soon i{font:500 10px var(--font-mono);font-style:normal;border:1px solid var(--line);border-radius:99px;padding:1px 6px;margin-left:5px;background:var(--paper)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.eyebrow{font:500 12px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin:0 0 10px}
+.btn{display:inline-block;padding:10px 16px;border-radius:8px;border:1.5px solid var(--ink);text-decoration:none;font-weight:600;font-size:15px;color:var(--ink);background:var(--paper);box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s;cursor:pointer;font-family:var(--font-body)}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn.pri{background:var(--teal);color:#fff}
+</style>
+<header class="top"><div class="in">
+  <a class="brand" href="../../"><span class="logo" aria-hidden="true"><svg width="20" height="14" viewBox="0 0 20 14"><path d="M1 8h3l2-6 3 10 2-8 2 4h6" fill="none" stroke="#d98a1f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Pradyumna Gudluru</a>
+  <nav aria-label="Main">
+    <a href="../../">Home</a>
+    <a href="../../projects/">Projects</a>
+    <a href="../../workbench/">Workbench</a>
+    <a href="../" aria-current="page">Tinker &amp; Ponder</a>
+    <a href="../../about/">About</a>
+  </nav>
+</div></header>
+
+<main>
+<style>
+.post{padding-block:44px 6px;max-width:720px}
+.back{display:inline-block;margin-bottom:18px;font:500 14px var(--font-mono);text-decoration:none}
+.post h1{font-size:clamp(28px,5.4vw,42px);letter-spacing:-.02em;font-weight:700}
+.post .lead{margin:14px 0 0;color:var(--ink);font-size:19px;line-height:1.55}
+.inshort{margin:22px 0 0;border:1.5px solid var(--ink);border-radius:12px;background:var(--paper);box-shadow:4px 4px 0 var(--teal);padding:14px 16px}
+.inshort b{font:600 12px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--teal);display:block;margin-bottom:6px}
+.inshort ul{margin:0;padding-left:20px}.inshort li{margin:3px 0}
+.fig{margin:24px 0;border:1.5px solid var(--ink);border-radius:12px;background:var(--paper);box-shadow:4px 4px 0 var(--ink);padding:12px 10px 8px}
+.fig svg{width:100%;height:auto;display:block}
+.fig .m{font-family:var(--font-mono)}
+.fig text{font-family:var(--font-body)}
+.fig text.m{font-family:var(--font-mono)}
+.fig figcaption{font:500 13px var(--font-mono);color:var(--mute);padding:8px 6px 0;text-align:center}
+.prose{margin-top:8px;font-size:17px}
+.prose h2{font-size:22px;margin:30px 0 8px;letter-spacing:-.01em}
+.prose p{margin:0 0 14px}
+.prose ul,.prose ol{margin:0 0 14px;padding-left:22px}
+.prose li{margin-bottom:6px}
+.tw{overflow-x:auto;margin:22px 0 18px;border:1.5px solid var(--ink);border-radius:12px;background:var(--paper);box-shadow:4px 4px 0 var(--ink)}
+.tw table{border-collapse:collapse;min-width:640px;width:100%;font-size:15px}
+.tw th,.tw td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+.tw th{font:600 12px var(--font-mono);letter-spacing:.05em;text-transform:uppercase;background:#f1eedf}
+.tw tr:last-child td{border-bottom:0}
+.take{margin:30px 0 0;border:1.5px solid var(--ink);border-left:6px solid var(--amber);border-radius:10px;background:var(--paper);padding:14px 16px;box-shadow:4px 4px 0 var(--ink)}
+.take b{font:600 12px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--teal);display:block;margin-bottom:4px}
+.take p{margin:0}
+footer{max-width:1040px;margin:0 auto;padding:34px 20px 52px;color:var(--mute);font-size:14px}
+@media (max-width:640px){.tw{box-shadow:none;border:0;background:transparent}.tw table{min-width:0}.tw thead{display:none}.tw tr{display:block;background:var(--paper);border:1.5px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink);padding:10px 14px;margin-bottom:16px}.tw td{display:block;border:0;padding:4px 0}.tw td::before{content:attr(data-label);display:block;font:600 11px var(--font-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--teal)}}
+</style>
+<article class="wrap post">
+  <a class="back" href="../">&larr; Tinker &amp; Ponder</a>
+  <p class="eyebrow">Bench notes</p>
+  <h1>The communication error that showed up once every four hours</h1>
+  <p class="lead">This one tested my patience. A communication error that showed up only once every four hours, and only in one specific chain of devices.</p>
+  <div class="inshort"><b>The short version</b><ul><li>The error appeared about once every four hours.</li><li>It only happened in one specific chain of devices.</li><li>Cold made it show up about every 20 minutes, so I could finally catch it.</li></ul>
+</div>
+  <figure class="fig"><svg viewBox="0 0 360 172" role="img" aria-label="Two four-hour timelines: at room temperature one failure appears, while at freezing and below about twelve appear"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L7 4L0 8z" fill="#17211e"/></marker></defs><text x="8" y="18" font-size="12" text-anchor="start" font-weight="700" fill="#17211e">Room temperature</text><line x1="20" y1="42" x2="340" y2="42" stroke="#17211e" stroke-width="2"/><line x1="20" y1="36" x2="20" y2="48" stroke="#17211e" stroke-width="1.5"/><text x="20" y="64" font-size="10" text-anchor="middle" font-weight="500" fill="#5b6962" class="m">0 h</text><line x1="100" y1="36" x2="100" y2="48" stroke="#17211e" stroke-width="1.5"/><text x="100" y="64" font-size="10" text-anchor="middle" font-weight="500" fill="#5b6962" class="m">1 h</text><line x1="180" y1="36" x2="180" y2="48" stroke="#17211e" stroke-width="1.5"/><text x="180" y="64" font-size="10" text-anchor="middle" font-weight="500" fill="#5b6962" class="m">2 h</text><line x1="260" y1="36" x2="260" y2="48" stroke="#17211e" stroke-width="1.5"/><text x="260" y="64" font-size="10" text-anchor="middle" font-weight="500" fill="#5b6962" class="m">3 h</text><line x1="340" y1="36" x2="340" y2="48" stroke="#17211e" stroke-width="1.5"/><text x="340" y="64" font-size="10" text-anchor="middle" font-weight="500" fill="#5b6962" class="m">4 h</text><circle cx="324" cy="42" r="8" fill="#d98a1f" stroke="#17211e" stroke-width="1.5"/><text x="324" y="24" font-size="10" text-anchor="middle" font-weight="600" fill="#a35f00" class="m">1 failure</text><text x="8" y="98" font-size="12" text-anchor="start" font-weight="700" fill="#0f7a78">Freezing and below</text><line x1="20" y1="122" x2="340" y2="122" stroke="#17211e" stroke-width="2"/><line x1="20" y1="116" x2="20" y2="128" stroke="#17211e" stroke-width="1.5"/><text x="20" y="144" font-size="10" text-anchor="middle" font-weight="500" fill="#5b6962" class="m">0 h</text><line x1="100" y1="116" x2="100" y2="128" stroke="#17211e" stroke-width="1.5"/><text x="100" y="144" font-size="10" text-anchor="middle" font-weight="500" fill="#5b6962" class="m">1 h</text><line x1="180" y1="116" x2="180" y2="128" stroke="#17211e" stroke-width="1.5"/><text x="180" y="144" font-size="10" text-anchor="middle" font-weight="500" fill="#5b6962" class="m">2 h</text><line x1="260" y1="116" x2="260" y2="128" stroke="#17211e" stroke-width="1.5"/><text x="260" y="144" font-size="10" text-anchor="middle" font-weight="500" fill="#5b6962" class="m">3 h</text><line x1="340" y1="116" x2="340" y2="128" stroke="#17211e" stroke-width="1.5"/><text x="340" y="144" font-size="10" text-anchor="middle" font-weight="500" fill="#5b6962" class="m">4 h</text><circle cx="46.7" cy="122" r="6" fill="#d98a1f" stroke="#17211e" stroke-width="1.3"/><circle cx="73.3" cy="122" r="6" fill="#d98a1f" stroke="#17211e" stroke-width="1.3"/><circle cx="100.0" cy="122" r="6" fill="#d98a1f" stroke="#17211e" stroke-width="1.3"/><circle cx="126.7" cy="122" r="6" fill="#d98a1f" stroke="#17211e" stroke-width="1.3"/><circle cx="153.3" cy="122" r="6" fill="#d98a1f" stroke="#17211e" stroke-width="1.3"/><circle cx="180.0" cy="122" r="6" fill="#d98a1f" stroke="#17211e" stroke-width="1.3"/><circle cx="206.7" cy="122" r="6" fill="#d98a1f" stroke="#17211e" stroke-width="1.3"/><circle cx="233.3" cy="122" r="6" fill="#d98a1f" stroke="#17211e" stroke-width="1.3"/><circle cx="260.0" cy="122" r="6" fill="#d98a1f" stroke="#17211e" stroke-width="1.3"/><circle cx="286.7" cy="122" r="6" fill="#d98a1f" stroke="#17211e" stroke-width="1.3"/><circle cx="313.3" cy="122" r="6" fill="#d98a1f" stroke="#17211e" stroke-width="1.3"/><circle cx="340.0" cy="122" r="6" fill="#d98a1f" stroke="#17211e" stroke-width="1.3"/><text x="180" y="162" font-size="11" text-anchor="middle" font-weight="600" fill="#a35f00">about one failure every 20 minutes: roughly 12 times as often</text></svg><figcaption>About one failure in four hours at room temperature, versus about one every 20 minutes when cold.</figcaption></figure>
+  <div class="prose">
+<h2>A bug you can't watch</h2>
+<p>The fault showed up about once every four hours, and only in one specific chain of devices. That is the worst kind of bug. It is too rare to watch happen, and too real to ignore. Every fix you try needs another four hours to prove anything.</p>
+<h2>The hunch</h2>
+<p>My hunch was temperature. Heat and cold can push a marginal part or a tight timing margin over the edge, and a bug that hides at room temperature sometimes steps out in the cold.</p>
+<h2>The experiment</h2>
+<p>I took the setup down to freezing and below. The error began showing up about every 20 minutes. Over the same four hours that is roughly twelve failures instead of one.</p>
+<h2>Catching it</h2>
+<p>With the failure on demand, I could finally watch it happen, find the bug, and put in a workaround. The hard part was never the fix. It was making the bug show up when I asked.</p>
+  <div class="take"><b>Takeaway</b><p>Stress turns a rare bug into a frequent one. Heat, cold, voltage and load are debugging tools.</p></div>
+  </div>
+</article>
+</main>
+<footer>&copy; 2026 Pradyumna Gudluru. Opinions and projects are my own.</footer>
+
+
+</body>
+</html>

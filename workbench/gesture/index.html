@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gesture-controlled display simulator, Pradyumna Gudluru</title>
+<meta name="claude:search" content="Interactive simulator of a gesture-controlled BLE display: swipe at a virtual sensor, watch the decoding code run line by line, and see the client LCD react.">
+<style>
+/* Layout idea: same graph-paper notebook as the home page; a single vertical timeline with a teal work lane and an amber education lane. */
+:root{
+  --bg:#f7f5ee; --paper:#fffdf8; --ink:#17211e; --mute:#5b6962; --line:#e1ddd0; --grid:#ece8da;
+  --teal:#0f7a78; --amber:#d98a1f; --panel:#0f1b19; --panel-ink:#cfe6dc; --panel-mute:#7fa092;
+  --font-body:'IBM Plex Sans',system-ui,sans-serif; --font-mono:'IBM Plex Mono',ui-monospace,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:16px/1.6 var(--font-body);background-color:var(--bg);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
+h1,h2,h3{text-wrap:balance;line-height:1.15;margin:0}
+a{color:var(--teal)}
+:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../workbench/wb.css">
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:5;background:rgba(247,245,238,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1040px;margin:0 auto;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px 24px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font:600 15px var(--font-body);color:var(--ink);text-decoration:none}
+.logo{width:30px;height:30px;border-radius:8px;background:var(--panel);display:grid;place-items:center}
+.top nav{display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center}
+.top nav a,.top nav .soon{font-size:14px;color:var(--mute);text-decoration:none}
+.top nav a:hover,.top nav a[aria-current]{color:var(--teal)}
+.top nav a[aria-current]{font-weight:600}
+.soon{opacity:.6;cursor:default}
+.soon i{font:500 10px var(--font-mono);font-style:normal;border:1px solid var(--line);border-radius:99px;padding:1px 6px;margin-left:5px;background:var(--paper)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.eyebrow{font:500 12px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin:0 0 10px}
+.btn{display:inline-block;padding:10px 16px;border-radius:8px;border:1.5px solid var(--ink);text-decoration:none;font-weight:600;font-size:15px;color:var(--ink);background:var(--paper);box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s;cursor:pointer;font-family:var(--font-body)}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn.pri{background:var(--teal);color:#fff}
+</style>
+<header class="top"><div class="in">
+  <a class="brand" href="../../"><span class="logo" aria-hidden="true"><svg width="20" height="14" viewBox="0 0 20 14"><path d="M1 8h3l2-6 3 10 2-8 2 4h6" fill="none" stroke="#d98a1f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Pradyumna Gudluru</a>
+  <nav aria-label="Main">
+    <a href="../../">Home</a>
+    <a href="../../projects/">Projects</a>
+    <a href="../../workbench/" aria-current="page">Workbench</a>
+    <a href="../../tinker-and-ponder/">Tinker &amp; Ponder</a>
+    <a href="../../about/">About</a>
+  </nav>
+</div></header>
+
+<main>
+<style>
+.pad{width:100%;max-width:230px;aspect-ratio:1;border:1.5px dashed var(--ink);border-radius:14px;display:grid;place-items:center;touch-action:none;background:#fbf9f1;position:relative;user-select:none;font:500 12px var(--font-mono);color:var(--mute);text-align:center;padding:10px}
+.pad svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.lcd{background:#9db78b;border:3px solid #17211e;border-radius:6px;padding:10px 12px;font:600 14px/1.5 var(--font-mono);color:#1c2a17;box-shadow:inset 0 0 14px rgba(0,0,0,.25);white-space:pre;overflow:hidden;letter-spacing:.02em}
+.lcd .hd{border-bottom:2px solid #1c2a17;margin-bottom:4px;padding-bottom:2px}
+.map{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.map td,.map th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
+.map th{font:600 12px var(--font-mono);color:var(--mute)}
+.bt{font:12.5px/1.6 var(--font-mono);background:#fbf9f1;border:1px solid var(--line);border-radius:8px;padding:8px 10px;max-height:190px;overflow:auto}
+.bt div{border-bottom:1px dotted var(--line);padding:2px 0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0 0}
+.chips .arr{color:var(--mute);font:12px var(--font-mono)}
+.swp{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-width:340px}
+</style>
+<div class="wb">
+  <section class="top1">
+    <a class="crumb" href="../">&larr; Workbench</a>
+    <h1>Gesture-controlled display</h1>
+    <p class="lead">A gesture sensor on one board reads a hand swipe, a light sensor decides whether the sensor should even be on, and a second board scrolls text over Bluetooth. Swipe at the virtual sensor and watch my code turn four noisy signals into a direction.</p>
+    <p style="margin:12px 0 0"><span class="tag hl">APDS9960 over I2C</span> <span class="tag">ambient light ADC</span> <span class="tag">BLE indications</span> <span class="tag">EFR32BG13</span></p>
+    <div class="coach">
+    <div><b class="n">1</b><span><b>Set the inputs.</b> Move a slider or tap a button to give the firmware something to react to.</span></div>
+    <div><b class="n">2</b><span><b>Watch the code.</b> The highlighted line is the one running. A plain-English note appears for each step.</span></div>
+    <div><b class="n">3</b><span><b>Read the signals.</b> The pictures below show what the hardware pins and radio do as a result.</span></div>
+  </div>
+  </section>
+
+  <section class="wcard">
+    <h2>1 &middot; Give it a hand to read</h2>
+    <p class="sub">These stand in for the real room and the real hand.</p>
+    <div class="grid2">
+      <div>
+        <div class="ctl"><label for="amb">Room light</label><input id="amb" type="range" min="0" max="200" value="120"><output id="ambV"></output><small>Ambient light reading. The gesture sensor is only switched on when this is above 50.</small></div>
+        <div class="ctl"><label for="dist">Hand distance</label><input id="dist" type="range" min="2" max="20" value="6"><output id="distV"></output><small>Farther away means a weaker signal. The sensor needs it above 40 to start.</small></div>
+        <div class="ctl"><label for="dur">Swipe time</label><input id="dur" type="range" min="60" max="600" step="10" value="250"><output id="durV"></output><small>How long the hand takes to cross the sensor.</small></div>
+        <div class="ctl"><label for="noise">Sensor noise</label><input id="noise" type="range" min="0" max="15" value="0"><output id="noiseV"></output><small>Random jitter on each reading.</small></div>
+      </div>
+      <div>
+        <p style="font-weight:600;margin:0 0 6px">Swipe</p>
+        <div class="swp">
+          <button class="wbtn" data-sw="-1,0">&larr; Swipe LEFT</button><button class="wbtn" data-sw="1,0">Swipe RIGHT &rarr;</button>
+          <button class="wbtn" data-sw="0,1">&uarr; Swipe UP</button><button class="wbtn" data-sw="0,-1">Swipe DOWN &darr;</button>
+        </div>
+        <p style="font-weight:600;margin:14px 0 6px">or drag across the pad</p>
+        <div class="pad" id="pad"><svg viewBox="0 0 100 100"><path d="M50 12v76M12 50h76" stroke="#e1ddd0" stroke-width="1"/><circle cx="50" cy="50" r="16" fill="none" stroke="#e1ddd0"/></svg><span id="padT" style="position:relative">drag in any direction, diagonals too</span></div>
+      </div>
+    </div>
+    <div class="btns">
+      <button class="wbtn" id="pause" aria-pressed="false">Pause</button>
+      <button class="wbtn pri" id="step">Step one line</button>
+      <button class="wbtn" id="reset">Reset</button>
+      <span class="seg" id="mode" role="group" aria-label="Playback mode"><button data-v="follow" aria-pressed="true">Follow the code</button><button data-v="live" aria-pressed="false">Run live</button></span>
+      <span class="clock" id="clock">t = 0 ms</span>
+    </div>
+    <div class="btns" style="margin-top:8px"><label style="font-size:13px;color:var(--mute)">Code speed <select id="lineSpeed" class="wsel"><option value="1000">slow</option><option value="450" selected>normal</option><option value="150">fast</option></select></label>
+      <label style="font-size:13px;color:var(--mute)">Time speed <select id="speed" class="wsel"><option value="0.25">0.25x</option><option value="1" selected>1x</option><option value="4">4x</option><option value="16">16x</option></select></label></div>
+    <p class="note" style="margin-top:12px"><b>Naming.</b> Swipe names follow the code: LEFT means the sensor&rsquo;s L diode sees the hand first, then R. In <b>Follow the code</b>, a swipe is queued and starts as soon as the current line finishes, then plays one line at a time.</p>
+  </section>
+
+  <section class="wcard">
+    <h2>What is talking to what</h2>
+    <svg class="fig" id="hw" viewBox="0 0 360 150" role="img" aria-label="Server board with sensors sends BLE indications to client board with LCD">
+      <rect x="8" y="20" width="150" height="110" rx="10" fill="#fffdf8" stroke="#17211e" stroke-width="2"/>
+      <text x="18" y="40" font-family="IBM Plex Mono" font-size="11" font-weight="600" fill="#17211e">SERVER BOARD</text>
+      <g id="eye"><circle cx="50" cy="90" r="9" fill="#fff" stroke="#17211e" stroke-width="1.5" id="dU" transform="translate(30,-24)"/><circle cx="50" cy="90" r="9" fill="#fff" stroke="#17211e" stroke-width="1.5" id="dD" transform="translate(30,16)"/><circle cx="50" cy="90" r="9" fill="#fff" stroke="#17211e" stroke-width="1.5" id="dL" transform="translate(10,-4)"/><circle cx="50" cy="90" r="9" fill="#fff" stroke="#17211e" stroke-width="1.5" id="dR" transform="translate(50,-4)"/></g>
+      <text x="58" y="112" font-family="IBM Plex Mono" font-size="9" fill="#5b6962" text-anchor="middle" transform="translate(12,10)">U D L R diodes</text>
+      <rect x="112" y="60" width="36" height="22" rx="3" fill="#17211e"/><text x="130" y="75" font-family="IBM Plex Mono" font-size="8" fill="#fff" text-anchor="middle" id="ambBox">light</text>
+      <line id="link" x1="160" y1="75" x2="214" y2="75" stroke="#c9d3cc" stroke-width="3" stroke-dasharray="5 4"/>
+      <text x="187" y="64" font-family="IBM Plex Mono" font-size="10" fill="#5b6962" text-anchor="middle">BLE</text>
+      <rect x="214" y="20" width="138" height="110" rx="10" fill="#fffdf8" stroke="#17211e" stroke-width="2"/>
+      <text x="224" y="40" font-family="IBM Plex Mono" font-size="11" font-weight="600" fill="#17211e">CLIENT BOARD</text>
+      <rect x="226" y="54" width="114" height="62" rx="4" fill="#9db78b" stroke="#17211e" stroke-width="1.5"/><text x="283" y="90" font-family="IBM Plex Mono" font-size="11" fill="#1c2a17" text-anchor="middle">LCD</text>
+    </svg>
+    <div class="chips"><b style="font-size:13px">Light task:</b> <span class="tag" id="sPOWERUP">POWERUP</span><span class="arr">&rarr;</span><span class="tag" id="sSTART_CONV">START_CONV</span><span class="arr">&rarr;</span><span class="tag" id="sMEASURE">MEASURE</span> <span class="tag" id="sRoom" style="margin-left:6px"></span></div>
+    <div class="chips"><b style="font-size:13px">Gesture sensor:</b> <span class="tag" id="sOFF">DISABLED</span><span class="arr">&harr;</span><span class="tag" id="sON">ENABLED</span><span class="arr">&rarr;</span><span class="tag" id="sRD">READING FIFO</span></div>
+  </section>
+
+  <section class="wcard">
+    <h2>2 &middot; The code running now</h2>
+    <p class="sub">My logic, simplified into plain steps. The amber line is the one executing. Teal lines have already run in this pass.</p>
+    <div class="codes"><div id="cA"></div><div id="cG"></div><div id="cC"></div></div>
+    <h3 style="font-size:16px;margin:18px 0 8px">What just happened, in plain English</h3>
+    <div class="feed" id="feed" role="log" aria-live="off"></div>
+  </section>
+
+  <section class="wcard">
+    <h2>3 &middot; The four signals</h2>
+    <p class="sub">The sensor has four photodiodes, Up, Down, Left, Right. A passing hand covers them one after another. The code never sees a swipe, only these four numbers, sampled about every 4 ms.</p>
+    <canvas class="sc" id="scope" height="230"></canvas>
+    <div class="legend"><span><i style="background:#0f7a78"></i>U</span><span><i style="background:#6a4fb3"></i>D</span><span><i style="background:#c9731a"></i>L</span><span><i style="background:#c0392b"></i>R</span><span>D is dashed so it shows where it overlaps U &middot; dotted vertical = 30 ms read batch &middot; dots = first and last usable sample in a batch</span></div>
+    <h3 style="font-size:16px;margin:18px 0 6px">How the code decides: compare early against late</h3>
+    <p class="sub" style="margin-bottom:8px">For each axis it computes (one side minus the other) as a percentage of both, at the first and last usable sample of every batch. The change is added up. Passing &plusmn;50 means &ldquo;moved this way&rdquo;.</p>
+    <canvas class="sc" id="ratio" height="104"></canvas>
+    <div class="bt" id="bt" aria-live="off"></div>
+  </section>
+
+  <section class="wcard">
+    <h2>4 &middot; What the client does with it</h2>
+    <div class="lcd" id="lcd"></div>
+    <table class="map"><tr><th>Gesture</th><th>Client action</th></tr><tr><td>LEFT</td><td>next page</td></tr><tr><td>RIGHT</td><td>previous page</td></tr><tr><td>UP</td><td>scroll up 2 lines</td></tr><tr><td>DOWN</td><td>scroll down 2 lines</td></tr></table>
+    <p class="note" style="margin-top:12px">The mapping and the &ldquo;Light=&hellip; Gesture=&hellip;&rdquo; header are from my client code. The text, row count and page size on this LCD are modeled.</p>
+  </section>
+
+  <section class="wcard">
+    <h2>What happened, last 3 seconds</h2>
+    <canvas class="sc" id="tl" height="150"></canvas>
+    <div class="legend"><span><i style="background:var(--teal)"></i>light check (once a second)</span><span><i style="background:var(--amber)"></i>gesture read</span><span><i style="background:#6a4fb3"></i>BLE indication sent</span></div>
+  </section>
+
+  <details>
+    <summary>How this maps to the source, and what is modeled</summary>
+    <ul>
+      <li><b>Source:</b> <a href="https://github.com/PradyumnaGudluru/GestureDisplay">GestureDisplay on GitHub</a>.</li>
+      <li><b>What runs:</b> a JavaScript port of the swipe-decoding logic from my GestureDisplay project: the 30 ms FIFO read loop, the first and last usable sample test (above 10 on both of a pair), the ratio and delta arithmetic with C-style integer division, the &plusmn;50 thresholds and the direction decode. The code shown above is simplified, not a copy of the source.</li>
+      <li><b>Light check:</b> a 1000 ms timer wakes the light task. It powers the sensor, waits 1 ms, converts, reports the value to the client, powers down, and enables or disables the gesture sensor around the threshold of 50.</li>
+      <li><b>Modeled, not measured:</b> the shape of the four diode signals (smooth bumps, one per diode), the roughly 4 ms sample period, how hand distance maps to signal strength, noise, the BLE delay to the client, and the LCD size, text and page size.</li>
+      <li><b>Not simulated:</b> near and far detection (the counters run but the result is ignored), I2C bus timing, and BLE connection setup.</li>
+    </ul>
+  </details>
+</div>
+</main>
+<style>footer{max-width:1040px;margin:0 auto;padding:34px 20px 52px;color:var(--mute);font-size:14px}</style>
+<footer>&copy; 2026 Pradyumna Gudluru. Opinions and projects are my own.</footer>
+<script src="../../workbench/wb.js"></script>
+<script>
+
+const $=WB.$,T=10,GPEN=40,GEX=30,STEP_MS=4,BATCH=30;
+const P={amb:120,dist:6,dur:250,noise:0};
+const COL={U:'#0f7a78',D:'#6a4fb3',L:'#c9731a',R:'#c0392b'};
+let S,U,R;
+const feed=new WB.Feed($('feed'),60);
+const codes={
+ a:new WB.Code($('cA'),{title:'Light task',file:'runs every 1000 ms',lines:[['wake','on timer underflow (every 1 s):','LETIMER'],['pwr','  power on the light sensor, wait 1 ms','let it settle'],['conv','  start the ADC conversion',''],['read','  read the 12-bit result',''],['tell','  send "Light = value" to the client','BLE indication'],['off','  power the light sensor down','saves energy'],['gate','  if value > 50: enable gesture sensor\n  else: disable it','the threshold']]}),
+ g:new WB.Code($('cG'),{title:'Gesture task',file:'runs when a hand is close',lines:[['isr','on gesture interrupt (proximity > 40):','hand is near'],['wait','  wait 30 ms','let the FIFO fill'],['lvl','  read how many samples are waiting',''],['read','  read them: U, D, L, R per sample',''],['proc','  processGestureData(batch)','first vs last'],['more','  if more data: repeat','otherwise decode'],['decode','  decodeGesture()','pick a direction'],['send','  send the gesture to the client','BLE indication'],['pause','  wait 100 ms before the next one','debounce']]}),
+ c:new WB.Code($('cC'),{title:'Client',file:'second board, LCD',lines:[['ind','on indication from the server:',''],['map','  choose the action for this gesture',''],['lcd','  redraw the LCD','Light=.. Gesture=..']]})
+};
+const TEXT=["GESTURE DISPLAY","----------------","Swipe LEFT/RIGHT","to change page.","Swipe UP/DOWN","to scroll text.","Light sensor:","server sends the","ambient level","every second.","Gesture sensor:","powers up only","when it is lit.","Indications go","over BLE to","this board."];
+const MAXTOP=TEXT.length-4;
+function gauss(){let u=0,v=0;while(!u)u=Math.random();v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function newU(){return {amb:null,ambState:'',enabled:false,reading:false,cap:null,shown:0,batches:[],tot:{ud:0,lr:0},result:'none',live:[0,0,0,0],txT:-1e9,lcd:{top:0,light:'--',gest:'NONE'},ev:[]};}
+function reset(){
+  S={t:0,pending:[],busyUntil:0,enabled:false,ev:[]};U=newU();feed.clear();
+  Object.values(codes).forEach(c=>{c.begin();c.status('waiting','');});
+  feed.say('ok','Simulator ready. Move the room light, then swipe.','t = 0 ms');
+  ambient(0);
+}
+const ampFor=d=>Math.min(255,Math.round(255*Math.pow(3/Math.max(d,1),1.3)));
+const sched=t=>Math.max(t,R.now);
+const dirName=(vx,vy)=>Math.abs(vx)>=Math.abs(vy)?(vx<0?'LEFT':'RIGHT'):(vy>0?'UP':'DOWN');
+/* Light task */
+function ambient(t0){
+  const t=sched(t0);let off=0;const v=Math.max(0,Math.min(255,Math.round(P.amb+gauss()*P.noise)));
+  const E=(task,key,d,o)=>{R.push(Object.assign({t:t+off,task,key},o||{}));off+=d;};
+  S.enabled=v>50;
+  S.ev.push({row:'a',t:t,d:0});
+  E('a','wake',0.05,{begin:1,kind:'m',fn:()=>{U.ambState='POWERUP';},say:'<b>Light task wakes up.</b> The 1 s timer underflowed.'});
+  E('a','pwr',1.0,{kind:'m',say:'Powers on the light sensor and waits 1 ms for it to settle.'});
+  E('a','conv',0.05,{kind:'m',fn:()=>{U.ambState='START_CONV';},say:'Starts the ADC conversion.'});
+  E('a','read',0.1,{kind:'m',fn:()=>{U.ambState='MEASURE';U.amb=v;},say:'Reads the result: <b>'+v+'</b> (12-bit ADC value, shown here as 0&ndash;200).'});
+  E('a','tell',0.2,{kind:'m',fn:()=>{U.txT=performance.now();S.ev.push({row:'b',t:t+off,d:0});},say:'Sends <b>Light = '+v+'</b> to the client as a BLE indication.'});
+  E('a','off',0.05,{kind:'m',fn:()=>{U.ambState='';},say:'Powers the light sensor back down.'});
+  E('a','gate',0.02,{end:1,kind:'m',fn:()=>{U.enabled=v>50;},say:v>50?'<b>'+v+' is above 50</b>, so the gesture sensor is enabled.':'<b>'+v+' is 50 or below</b>, so the gesture sensor is disabled. Swipes will not be seen.'});
+  /* client sees Light */
+  const tc=t+off+2;
+  R.push({t:tc,task:'c',key:'ind',begin:1,kind:'a',say:'Client receives <b>Light = '+v+'</b>.'});
+  R.push({t:tc+0.1,task:'c',key:'lcd',end:1,kind:'a',fn:()=>{U.lcd.light=v;},say:'Redraws the LCD header.'});
+}
+/* sample synthesis for a swipe */
+function synth(vx,vy,dur,amp,noise){
+  const lead=40,out=[];
+  for(let r=0;r<=dur+2*lead;r+=STEP_MS){
+    const tau=(r-lead)/dur,g=c=>Math.exp(-Math.pow((tau-c)/0.2,2)/2);
+    const ch={U:g(0.5-0.2*vy),D:g(0.5+0.2*vy),L:g(0.5+0.2*vx),R:g(0.5-0.2*vx)};
+    const s={r};for(const k in ch)s[k]=Math.max(0,Math.min(255,Math.round(amp*0.85*ch[k]+gauss()*noise)));
+    out.push(s);
+  }
+  return out;
+}
+const ratio=(a,b)=>Math.trunc(((a-b)*100)/(a+b));
+const usable=s=>(s.U>T&&s.D>T)||(s.L>T&&s.R>T);
+function procBatch(b,st){
+  if(b.length<=4)return {skip:'few'};
+  let fi=-1,li=-1;for(let i=0;i<b.length;i++)if(usable(b[i])){fi=i;break;}
+  for(let i=b.length-1;i>=0;i--)if(usable(b[i])){li=i;break;}
+  if(fi<0)return {skip:'none'};
+  const a=b[fi],z=b[li];
+  const ud1=ratio(a.U,a.D),lr1=ratio(a.L,a.R),ud2=ratio(z.U,z.D),lr2=ratio(z.L,z.R);
+  const udD=ud2-ud1,lrD=lr2-lr1;st.ud+=udD;st.lr+=lrD;
+  st.udc=st.ud>=50?1:st.ud<=-50?-1:0;st.lrc=st.lr>=50?1:st.lr<=-50?-1:0;
+  if(st.udc===0&&st.lrc===0&&Math.abs(udD)<20&&Math.abs(lrD)<20){if(udD===0&&lrD===0)st.near++;else st.far++;}
+  return {fi,li,ud1,lr1,ud2,lr2,udD,lrD,ud:st.ud,lr:st.lr};
+}
+function decode(st){
+  const u=st.udc,l=st.lrc,au=Math.abs(st.ud),al=Math.abs(st.lr);
+  if(u===-1&&l===0)return 'UP';if(u===1&&l===0)return 'DOWN';if(u===0&&l===1)return 'RIGHT';if(u===0&&l===-1)return 'LEFT';
+  if(u===-1&&l===1)return au>al?'UP':'RIGHT';if(u===1&&l===-1)return au>al?'DOWN':'LEFT';
+  if(u===-1&&l===-1)return au>al?'UP':'LEFT';if(u===1&&l===1)return au>al?'DOWN':'RIGHT';
+  return 'NONE';
+}
+const sgn=v=>(v>0?'+':'')+v;
+function gesture(t0,p){
+  const t=sched(t0);
+  if(!S.enabled){
+    R.push({t,task:'g',key:'isr',begin:1,end:1,kind:'b',fn:()=>{U.cap=null;},say:'You swiped, but the <b>gesture sensor is disabled</b> (room light is 50 or below), so nothing was read. Raise the room light and try again.'});
+    S.busyUntil=t+100;return;
+  }
+  const amp=ampFor(p.dist),all=synth(p.vx,p.vy,p.dur,amp,P.noise);
+  /* engine window: enter above 40, leave below 30 */
+  let on=false,cap=[];
+  for(const s of all){const m=Math.max(s.U,s.D,s.L,s.R);if(!on&&m>GPEN)on=true;if(on){if(m<GEX)break;cap.push(s);}}
+  if(cap.length<1){
+    R.push({t,task:'g',key:'isr',begin:1,end:1,kind:'b',fn:()=>{U.cap={all,cap:[],amp,batches:0};U.shown=1e9;U.batches=[];U.tot={ud:0,lr:0};U.result='none';},say:'Hand too far: the strongest signal peaked at <b>'+Math.max(...all.map(s=>Math.max(s.U,s.D,s.L,s.R)))+'</b>, below the start level of 40. The gesture engine never started.'});
+    S.busyUntil=t+100;return;
+  }
+  const r0=cap[0].r,rEnd=cap[cap.length-1].r+STEP_MS,nb=Math.max(1,Math.ceil((rEnd-r0)/BATCH));
+  cap.forEach(s=>s.k=Math.min(nb-1,Math.floor((s.r-r0)/BATCH)));
+  const st={ud:0,lr:0,udc:0,lrc:0,near:0,far:0};
+  const bt=t+r0;
+  S.ev.push({row:'g',t:bt,d:BATCH*(nb+1)});
+  R.push({t:bt,task:'g',key:'isr',begin:1,kind:'b',fn:()=>{U.cap={all,cap,amp,nb,r0,t0:t};U.shown=0;U.batches=[];U.tot={ud:0,lr:0};U.result='none';U.reading=true;},say:'<b>Hand detected.</b> Strongest signal is '+Math.max(...cap.map(s=>Math.max(s.U,s.D,s.L,s.R)))+', above the start level of 40. The gesture sensor interrupts the processor.'});
+  for(let k=0;k<nb;k++){
+    const T0=bt+BATCH*k,T1=bt+BATCH*(k+1),b=cap.filter(s=>s.k===k),res=procBatch(b,st);
+    R.push({t:T0+0.01,task:'g',key:'wait',kind:'b',say:'Batch '+(k+1)+': waits 30 ms while the sensor fills its FIFO.'});
+    R.push({t:T1,task:'g',key:'lvl',kind:'b',say:'FIFO holds <b>'+b.length+'</b> samples.'});
+    R.push({t:T1+0.2,task:'g',key:'read',kind:'b',fn:()=>{U.shown=k+1;U.live=[b[b.length-1].U,b[b.length-1].D,b[b.length-1].L,b[b.length-1].R];},say:'Reads '+b.length+' &times; 4 bytes: U, D, L, R for each sample.'});
+    let say,fn;
+    if(res.skip==='few'){say='Only '+b.length+' samples. The code needs more than 4 per batch, so <b>skips</b> this one.';fn=()=>{U.batches.push({k,n:b.length,skip:'too few samples'});};}
+    else if(res.skip==='none'){say='No sample in this batch has both of a pair above 10, so there is nothing usable. Skipped.';fn=()=>{U.batches.push({k,n:b.length,skip:'nothing above 10'});};}
+    else{
+      const snapTot={ud:res.ud,lr:res.lr};
+      say='First usable sample: L&minus;R = <b>'+sgn(res.lr1)+'%</b>, U&minus;D = <b>'+sgn(res.ud1)+'%</b>. Last usable: L&minus;R = <b>'+sgn(res.lr2)+'%</b>, U&minus;D = <b>'+sgn(res.ud2)+'%</b>. Change: L/R <b>'+sgn(res.lrD)+'</b>, U/D <b>'+sgn(res.udD)+'</b>. Running totals: L/R <b>'+sgn(res.lr)+'</b>, U/D <b>'+sgn(res.ud)+'</b>.'+((Math.abs(res.lr)>=50||Math.abs(res.ud)>=50)?' <b>A total passed &plusmn;50.</b>':' Neither total has reached &plusmn;50 yet.');
+      fn=()=>{U.batches.push(Object.assign({k,n:b.length},res));U.tot=snapTot;};
+    }
+    R.push({t:T1+0.4,task:'g',key:'proc',kind:'b',fn,say});
+    R.push({t:T1+0.6,task:'g',key:'more',kind:'b',say:k<nb-1?'More data may be coming, so loops again.':'Loops once more to check whether the FIFO still has valid data.'});
+  }
+  const Te=bt+BATCH*(nb+1),dir=decode(st);
+  R.push({t:Te-BATCH+0.01,task:'g',key:'wait',kind:'b',say:'Waits another 30 ms.'});
+  R.push({t:Te,task:'g',key:'lvl',kind:'b',fn:()=>{U.reading=false;},say:'FIFO is empty, so the hand has left. Time to decide.'});
+  R.push({t:Te+0.2,task:'g',key:'decode',kind:'b',fn:()=>{U.result=dir;},say:dir==='NONE'?'Totals are L/R '+sgn(st.lr)+' and U/D '+sgn(st.ud)+', neither past &plusmn;50. <b>No gesture</b> recognized.':'Totals are L/R <b>'+sgn(st.lr)+'</b> and U/D <b>'+sgn(st.ud)+'</b>. The code decides: <b>'+dir+'</b>.'});
+  if(dir!=='NONE'){
+    R.push({t:Te+0.4,task:'g',key:'send',kind:'b',fn:()=>{U.txT=performance.now();S.ev.push({row:'b',t:Te+0.4,d:0});},say:'Sends <b>Gesture = '+dir+'</b> to the client over BLE.'});
+    R.push({t:Te+0.5,task:'g',key:'pause',end:1,kind:'b',say:'Waits 100 ms so one swipe is not counted twice.'});
+    const tc=Te+3;
+    R.push({t:tc,task:'c',key:'ind',begin:1,kind:'a',say:'Client receives <b>Gesture = '+dir+'</b>.'});
+    const act={LEFT:['next page',()=>Math.min(MAXTOP,U.lcd.top+4)],RIGHT:['previous page',()=>Math.max(0,U.lcd.top-4)],UP:['scroll up 2 lines',()=>Math.max(0,U.lcd.top-2)],DOWN:['scroll down 2 lines',()=>Math.min(MAXTOP,U.lcd.top+2)]}[dir];
+    R.push({t:tc+0.1,task:'c',key:'map',kind:'a',say:dir+' means <b>'+act[0]+'</b>.'});
+    R.push({t:tc+0.2,task:'c',key:'lcd',end:1,kind:'a',fn:()=>{U.lcd.gest=dir;U.lcd.top=act[1]();},say:'Redraws the LCD.'});
+  }else{R.push({t:Te+0.4,task:'g',key:'pause',end:1,kind:'b',say:'Nothing to send.'});}
+  S.busyUntil=Te+100;
+}
+function step(){
+  const t=++S.t;
+  if(t%1000===0)ambient(t);
+  if(S.pending.length&&t>=S.busyUntil){gesture(t,S.pending.shift());}
+  const lo=t-3600;S.ev=S.ev.filter(e=>e.t>=lo-200);
+}
+function onItem(it){
+  if(it.quiet){if(it.fn)it.fn();return;}
+  const cv=codes[it.task];
+  if(it.begin){cv.begin();cv.status('running','run');}
+  cv.mark(it.key);
+  if(it.fn)it.fn();
+  if(it.say)feed.say(it.kind||it.task,it.say,'t = '+it.t.toFixed(1)+' ms');
+  if(it.end)cv.idle();
+}
+/* Inputs */
+WB.slider('amb',v=>String(v)+(v>50?' (above 50)':' (50 or below)'),v=>{P.amb=v;});
+WB.slider('dist',v=>v+' cm',v=>{P.dist=v;});
+WB.slider('dur',v=>v+' ms',v=>{P.dur=v;});
+WB.slider('noise',v=>v+' counts',v=>{P.noise=v;});
+function swipe(vx,vy){S.pending.push({vx,vy,dur:P.dur,dist:P.dist});$('step').classList.add('pri');}
+document.querySelectorAll('[data-sw]').forEach(b=>b.addEventListener('click',()=>{const [x,y]=b.dataset.sw.split(',').map(Number);swipe(x,y);}));
+(function(){const pad=$('pad');let s=null;
+  pad.addEventListener('pointerdown',e=>{s={x:e.clientX,y:e.clientY};pad.setPointerCapture(e.pointerId);});
+  pad.addEventListener('pointerup',e=>{if(!s)return;const dx=e.clientX-s.x,dy=s.y-e.clientY,l=Math.hypot(dx,dy);s=null;if(l<24){$('padT').textContent='too short, drag further';return;}swipe(dx/l,dy/l);$('padT').textContent='sent a swipe: '+dirName(dx,dy);});
+  pad.addEventListener('pointercancel',()=>{s=null;});
+})();
+/* Drawing */
+function drawScope(){
+  const [x,w,h]=WB.fit($('scope'));x.clearRect(0,0,w,h);
+  const L=34,Rm=8,Tp=10,B=22,pw=w-L-Rm,ph=h-Tp-B,Y=v=>Tp+ph-(v/255)*ph;
+  x.font='11px IBM Plex Mono, monospace';x.textBaseline='middle';
+  [[GPEN,'40',-5],[GEX,'30',4],[T,'10',3]].forEach(([v,t,dy],i)=>{x.strokeStyle=i===2?'#d98a1f':'#b7c2ba';x.setLineDash([4,4]);x.lineWidth=1;x.beginPath();x.moveTo(L,Y(v));x.lineTo(w-Rm,Y(v));x.stroke();x.setLineDash([]);x.fillStyle='#5b6962';x.font='10px IBM Plex Mono, monospace';x.textAlign='right';x.fillText(t,L-4,Y(v)+dy);});x.font='11px IBM Plex Mono, monospace';
+  x.fillStyle='#5b6962';x.textAlign='right';x.fillText('0',L-4,Y(0)-6);x.fillText('255',L-4,Y(255)+5);
+  x.strokeStyle='#17211e';x.lineWidth=1.3;x.beginPath();x.moveTo(L,Tp);x.lineTo(L,Tp+ph);x.lineTo(w-Rm,Tp+ph);x.stroke();
+  const c=U.cap;
+  if(!c){x.fillStyle='#5b6962';x.textAlign='center';x.fillText('Swipe to see the four signals',L+pw/2,Tp+ph/2);return;}
+  const all=c.all,rmax=all[all.length-1].r,X=r=>L+r/rmax*pw;
+  x.textAlign='center';x.fillStyle='#5b6962';for(let r=0;r<=rmax;r+=Math.max(50,Math.round(rmax/6/50)*50)){x.fillText(r+' ms',X(r),h-8);}
+  if(c.cap.length&&c.nb){for(let k=0;k<=c.nb;k++){const r=c.r0+k*BATCH;if(k<=U.shown||k===0){x.strokeStyle=k<=U.shown?'#17211e55':'#e1ddd0';x.setLineDash([2,4]);x.beginPath();x.moveTo(X(r),Tp);x.lineTo(X(r),Tp+ph);x.stroke();x.setLineDash([]);}}}
+  /* faint full trace (not yet read), bold for read part */
+  ['U','D','L','R'].forEach(k=>{
+    x.strokeStyle=COL[k]+'33';x.lineWidth=1.5;x.beginPath();all.forEach((s,i)=>{i?x.lineTo(X(s.r),Y(s[k])):x.moveTo(X(s.r),Y(s[k]));});x.stroke();
+    if(!c.cap.length)return;
+    x.strokeStyle=COL[k];x.lineWidth=2.2;x.setLineDash(k==='D'?[6,4]:[]);x.beginPath();let first=true;
+    c.cap.forEach(s=>{if(s.k<U.shown){first?x.moveTo(X(s.r),Y(s[k])):x.lineTo(X(s.r),Y(s[k]));first=false;}});x.stroke();x.setLineDash([]);
+  });
+  /* first/last markers */
+  U.batches.forEach(bt=>{if(bt.skip)return;const b=c.cap.filter(s=>s.k===bt.k);[[b[bt.fi],'F'],[b[bt.li],'L']].forEach(([s,t])=>{if(!s)return;x.strokeStyle='#17211e';x.lineWidth=1.4;x.beginPath();x.moveTo(X(s.r),Tp+ph);x.lineTo(X(s.r),Tp+ph-8);x.stroke();x.fillStyle='#17211e';x.beginPath();x.arc(X(s.r),Tp+ph-10,3.2,0,6.3);x.fill();});});
+}
+function drawRatio(){
+  const [x,w,h]=WB.fit($('ratio'));x.clearRect(0,0,w,h);
+  const L=70,Rm=10,pw=w-L-Rm,cx=L+pw/2,span=150,X=v=>cx+Math.max(-span,Math.min(span,v))/span*(pw/2);
+  [['L/R',U.tot.lr,22,C('--amber')],['U/D',U.tot.ud,70,C('--teal')]].forEach(([n,v,y,col])=>{
+    x.fillStyle='#17211e';x.font='600 12px IBM Plex Mono, monospace';x.textBaseline='middle';x.textAlign='left';x.fillText(n,4,y);
+    x.fillStyle='#f1eee3';x.fillRect(L,y-10,pw,20);
+    x.fillStyle=col+'cc';x.fillRect(Math.min(cx,X(v)),y-10,Math.abs(X(v)-cx),20);
+    x.strokeStyle='#17211e';x.lineWidth=1.4;x.beginPath();x.moveTo(cx,y-14);x.lineTo(cx,y+14);x.stroke();
+    [-50,50].forEach(m=>{x.strokeStyle='#c0392b';x.setLineDash([3,3]);x.beginPath();x.moveTo(X(m),y-14);x.lineTo(X(m),y+14);x.stroke();x.setLineDash([]);});
+    x.fillStyle='#17211e';x.font='600 11px IBM Plex Mono, monospace';x.textAlign=v>=0?'left':'right';x.fillText(sgn(Math.round(v)),(v>=0?Math.max(X(v),cx)+5:Math.min(X(v),cx)-5),y);
+  });
+  x.fillStyle='#5b6962';x.font='11px IBM Plex Mono, monospace';x.textAlign='center';x.fillText('LEFT / UP',X(-100),h-6);x.fillText('0',cx,h-6);x.fillText('RIGHT / DOWN',X(100),h-6);
+  x.fillStyle='#c0392b';x.fillText('-50',X(-50),h-6+0);
+}
+const C=n=>WB.css(n);
+function drawTL(now){
+  const [x,w,h]=WB.fit($('tl'));x.clearRect(0,0,w,h);
+  const win=3000,t1=now+50,t0=t1-win,L=60,pw=w-L-8,X=t=>L+(t-t0)/win*pw;
+  const rows=[['a','Light',C('--teal')],['g','Gesture',C('--amber')],['b','BLE tx','#6a4fb3']];
+  x.font='11px IBM Plex Mono, monospace';x.textBaseline='middle';
+  rows.forEach(([k,n,c],i)=>{const y=12+i*38;x.fillStyle='#5b6962';x.textAlign='left';x.fillText(n,4,y+12);x.strokeStyle='#e1ddd0';x.beginPath();x.moveTo(L,y+24);x.lineTo(w-8,y+24);x.stroke();
+    S.ev.forEach(e=>{if(e.row!==k||e.t<t0-200||e.t>t1)return;x.fillStyle=c;const px=X(e.t);
+      if(k==='b'){x.beginPath();x.moveTo(px-4,y+2);x.lineTo(px+4,y+2);x.lineTo(px,y+10);x.fill();}
+      else{x.fillRect(px,y+8,Math.max(3,e.d/win*pw),16);}});});
+  x.fillStyle='#5b6962';x.textBaseline='alphabetic';x.textAlign='center';
+  for(let t=Math.ceil(t0/500)*500;t<=t1;t+=500){x.fillText((t/1000).toFixed(1)+' s',X(t),h-4);x.strokeStyle='#e1ddd0';x.beginPath();x.moveTo(X(t),0);x.lineTo(X(t),h-16);x.stroke();}
+}
+const tg=(id,on)=>{const e=$(id);e.classList.toggle('hl',!!on);};
+function render(now){
+  $('clock').textContent='t = '+now.toFixed(1)+' ms';
+  ['POWERUP','START_CONV','MEASURE'].forEach(k=>tg('s'+k,U.ambState===k));
+  const rm=U.amb===null?'room light: not read yet':'last reading: '+U.amb+(U.amb>50?' (above 50)':' (50 or below)');$('sRoom').textContent=rm;
+  tg('sOFF',!U.enabled);tg('sON',U.enabled&&!U.reading);tg('sRD',U.reading);
+  const lv=U.live,mx=255;['U','D','L','R'].forEach((k,i)=>{const e=$('d'+k);e.setAttribute('fill',U.reading||U.shown>0?'rgba(201,115,31,'+Math.min(1,lv[i]/mx*1.1).toFixed(2)+')':'#fff');});
+  const on=performance.now()-U.txT<700;$('link').setAttribute('stroke',on?'#6a4fb3':'#c9d3cc');$('link').setAttribute('stroke-dasharray',on?'0':'5 4');
+  $('ambBox').textContent=U.amb===null?'light':String(U.amb);
+  const rows=[];for(let i=0;i<4;i++)rows.push((TEXT[U.lcd.top+i]||'').padEnd(24));
+  $('lcd').innerHTML='<div class="hd">'+WB.esc(('Light='+U.lcd.light+' Gesture='+U.lcd.gest).padEnd(24))+'</div>'+rows.map(WB.esc).join('\n');
+  $('bt').innerHTML=U.batches.length?U.batches.map(b=>b.skip?'<div>batch '+(b.k+1)+': '+b.n+' samples, skipped ('+b.skip+')</div>':'<div>batch '+(b.k+1)+': '+b.n+' samples &middot; L/R '+sgn(b.lr1)+'% &rarr; '+sgn(b.lr2)+'% (change '+sgn(b.lrD)+') &middot; U/D '+sgn(b.ud1)+'% &rarr; '+sgn(b.ud2)+'% (change '+sgn(b.udD)+') &middot; totals L/R '+sgn(b.lr)+', U/D '+sgn(b.ud)+'</div>').join('')+(U.result!=='none'||!U.reading&&U.cap&&U.cap.cap.length&&U.shown>=U.cap.nb?'<div><b>Result: '+U.result+'</b></div>':''):'<div style="color:var(--mute)">Batches appear here as the code reads them.</div>';
+  drawScope();drawRatio();drawTL(now);
+}
+R=new WB.Runner({reset,step,time:()=>S.t,onItem,render,speed:1,lineMs:450});
+WB.bindRun(R,{});
+R.reset();R.start();
+
+</script>
+</body>
+</html>

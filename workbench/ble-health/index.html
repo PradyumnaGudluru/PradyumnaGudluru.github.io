@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Low-power BLE health monitor simulator, Pradyumna Gudluru</title>
+<meta name="claude:search" content="Interactive simulator of a low-power BLE health monitor: schedule, sleep, sensor reads, pulse and SpO2 processing, and where the battery goes.">
+<style>
+/* Layout idea: same graph-paper notebook as the home page; a single vertical timeline with a teal work lane and an amber education lane. */
+:root{
+  --bg:#f7f5ee; --paper:#fffdf8; --ink:#17211e; --mute:#5b6962; --line:#e1ddd0; --grid:#ece8da;
+  --teal:#0f7a78; --amber:#d98a1f; --panel:#0f1b19; --panel-ink:#cfe6dc; --panel-mute:#7fa092;
+  --font-body:'IBM Plex Sans',system-ui,sans-serif; --font-mono:'IBM Plex Mono',ui-monospace,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:16px/1.6 var(--font-body);background-color:var(--bg);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
+h1,h2,h3{text-wrap:balance;line-height:1.15;margin:0}
+a{color:var(--teal)}
+:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../workbench/wb.css">
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:5;background:rgba(247,245,238,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1040px;margin:0 auto;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px 24px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font:600 15px var(--font-body);color:var(--ink);text-decoration:none}
+.logo{width:30px;height:30px;border-radius:8px;background:var(--panel);display:grid;place-items:center}
+.top nav{display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center}
+.top nav a,.top nav .soon{font-size:14px;color:var(--mute);text-decoration:none}
+.top nav a:hover,.top nav a[aria-current]{color:var(--teal)}
+.top nav a[aria-current]{font-weight:600}
+.soon{opacity:.6;cursor:default}
+.soon i{font:500 10px var(--font-mono);font-style:normal;border:1px solid var(--line);border-radius:99px;padding:1px 6px;margin-left:5px;background:var(--paper)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.eyebrow{font:500 12px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin:0 0 10px}
+.btn{display:inline-block;padding:10px 16px;border-radius:8px;border:1.5px solid var(--ink);text-decoration:none;font-weight:600;font-size:15px;color:var(--ink);background:var(--paper);box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s;cursor:pointer;font-family:var(--font-body)}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn.pri{background:var(--teal);color:#fff}
+</style>
+<header class="top"><div class="in">
+  <a class="brand" href="../../"><span class="logo" aria-hidden="true"><svg width="20" height="14" viewBox="0 0 20 14"><path d="M1 8h3l2-6 3 10 2-8 2 4h6" fill="none" stroke="#d98a1f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Pradyumna Gudluru</a>
+  <nav aria-label="Main">
+    <a href="../../">Home</a>
+    <a href="../../projects/">Projects</a>
+    <a href="../../workbench/" aria-current="page">Workbench</a>
+    <a href="../../tinker-and-ponder/">Tinker &amp; Ponder</a>
+    <a href="../../about/">About</a>
+  </nav>
+</div></header>
+
+<main>
+<style>
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0 0}
+.chips .arr{color:var(--mute);font:12px var(--font-mono)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px}
+.res .stat span{font-size:16px}
+.split{display:grid;gap:8px;margin-top:12px}
+.split .row{display:grid;grid-template-columns:104px 1fr 78px;gap:8px;align-items:center;font:12px var(--font-mono)}
+.split .bar{margin:0}
+.tg{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+<div class="wb">
+  <section class="top1">
+    <a class="crumb" href="../">&larr; Workbench</a>
+    <h1>Low-power BLE health monitor</h1>
+    <p class="lead">A wearable-style board that sleeps almost all the time, wakes on a schedule to read temperature, pressure, heart rate and SpO2, then reports to a phone over Bluetooth. Change the inputs and see what the code does with them, and where the battery goes.</p>
+    <p style="margin:12px 0 0"><span class="tag hl">EFR32BG13</span> <span class="tag">TMP117 &middot; MPR &middot; MAX30101</span> <span class="tag">EM3 sleep</span> <span class="tag">BLE advertising</span></p>
+    <div class="coach">
+    <div><b class="n">1</b><span><b>Set the inputs.</b> Move a slider or tap a button to give the firmware something to react to.</span></div>
+    <div><b class="n">2</b><span><b>Watch the code.</b> The highlighted line is the one running. A plain-English note appears for each step.</span></div>
+    <div><b class="n">3</b><span><b>Read the signals.</b> The pictures below show what the hardware pins and radio do as a result.</span></div>
+  </div>
+  </section>
+
+  <section class="wcard">
+    <h2>1 &middot; Set up the patient and the schedule</h2>
+    <p class="sub">These stand in for the body, the phone and the sensors.</p>
+    <div class="grid2">
+      <div>
+        <div class="ctl"><label for="iv">Measure every</label><input id="iv" type="range" min="2" max="30" value="5"><output id="ivV"></output><small>The phone writes this to the board. 5 s is the hospital default in my code.</small></div>
+        <div class="ctl"><label for="tc">Temperature</label><input id="tc" type="range" min="300" max="420" value="366"><output id="tcV"></output><small>What the TMP117 sensor sees.</small></div>
+        <div class="ctl"><label for="mm">Pressure</label><input id="mm" type="range" min="0" max="200" value="100"><output id="mmV"></output><small>What the pressure sensor sees.</small></div>
+      </div>
+      <div>
+        <div class="ctl"><label for="hr">Heart rate</label><input id="hr" type="range" min="40" max="200" value="72"><output id="hrV"></output><small>Try 45: the code rejects anything outside 50&ndash;200.</small></div>
+        <div class="ctl"><label for="sp">Blood oxygen</label><input id="sp" type="range" min="80" max="100" value="97"><output id="spV"></output><small>The true SpO2 that the red and infrared light should reveal.</small></div>
+        <div class="ctl"><label for="ns">Motion noise</label><input id="ns" type="range" min="0" max="60" value="5"><output id="nsV"></output><small>How much a moving finger corrupts the pulse signal.</small></div>
+      </div>
+    </div>
+    <div class="btns"><span style="font-weight:600">Switches</span>
+      <button class="wbtn" id="finger" aria-pressed="true">Finger on sensor</button>
+      <button class="wbtn" id="conn" aria-pressed="true">Phone connected</button></div>
+    <div class="ctl" style="margin-top:12px"><label for="adv">Advertising</label><input id="adv" type="range" min="100" max="1000" step="50" value="250"><output id="advV"></output><small>How often the board announces itself while no phone is connected. 250 ms is what my code uses.</small></div>
+    <div class="btns">
+      <button class="wbtn" id="pause" aria-pressed="false">Pause</button>
+      <button class="wbtn pri" id="step">Step one line</button>
+      <button class="wbtn" id="reset">Reset</button>
+      <span class="seg" id="mode" role="group" aria-label="Playback mode"><button data-v="follow" aria-pressed="true">Follow the code</button><button data-v="live" aria-pressed="false">Run live</button></span>
+      <span class="clock" id="clock">t = 0 ms</span>
+    </div>
+    <div class="btns" style="margin-top:8px"><label style="font-size:13px;color:var(--mute)">Code speed <select id="lineSpeed" class="wsel"><option value="1000">slow</option><option value="450" selected>normal</option><option value="150">fast</option></select></label>
+      <label style="font-size:13px;color:var(--mute)">Time speed <select id="speed" class="wsel"><option value="1">1x</option><option value="4">4x</option><option value="16" selected>16x</option><option value="64">64x</option></select></label></div>
+    <p class="note" style="margin-top:12px"><b>Follow the code</b> plays each measurement one line at a time and pauses the clock while it does. <b>Run live</b> lets time flow so you can watch the long sleeps and the battery chart. Try 16x.</p>
+  </section>
+
+  <section class="wcard">
+    <h2>The state machine</h2>
+    <p class="sub">The board is almost always in idle. The highlighted state is where the firmware is now.</p>
+    <div class="chips" id="states"></div>
+    <div class="ctl" style="margin-top:14px;display:block"><div style="display:flex;justify-content:space-between;font:12px var(--font-mono);color:var(--mute)"><span id="emode">EM3 deep sleep</span><span id="cnt"></span></div><div class="bar" style="height:12px"><div id="prog" style="background:var(--teal)"></div></div><p class="cap" style="text-align:left;margin-top:6px" id="progNote"></p></div>
+    <svg class="fig" id="hw" viewBox="0 0 360 150" role="img" aria-label="Board with three sensors talking to a phone over BLE" style="margin-top:12px">
+      <rect x="8" y="12" width="230" height="126" rx="10" fill="#fffdf8" stroke="#17211e" stroke-width="2"/>
+      <text x="18" y="30" font-family="IBM Plex Mono" font-size="11" font-weight="600" fill="#17211e">HEALTH BOARD</text>
+      <rect x="20" y="42" width="60" height="38" rx="5" id="hTmp" fill="#fff" stroke="#17211e" stroke-width="1.6"/><text x="50" y="58" font-family="IBM Plex Mono" font-size="9" text-anchor="middle">TMP117</text><text x="50" y="71" font-family="IBM Plex Mono" font-size="9" fill="#5b6962" text-anchor="middle">temp</text>
+      <rect x="90" y="42" width="60" height="38" rx="5" id="hMpr" fill="#fff" stroke="#17211e" stroke-width="1.6"/><text x="120" y="58" font-family="IBM Plex Mono" font-size="9" text-anchor="middle">MPR</text><text x="120" y="71" font-family="IBM Plex Mono" font-size="9" fill="#5b6962" text-anchor="middle">pressure</text>
+      <rect x="160" y="42" width="68" height="38" rx="5" id="hMax" fill="#fff" stroke="#17211e" stroke-width="1.6"/><text x="194" y="58" font-family="IBM Plex Mono" font-size="9" text-anchor="middle">MAX30101</text><text x="194" y="71" font-family="IBM Plex Mono" font-size="9" fill="#5b6962" text-anchor="middle">pulse + SpO2</text>
+      <rect x="20" y="94" width="208" height="34" rx="5" fill="#0f1b19"/><text x="124" y="115" font-family="IBM Plex Mono" font-size="10" fill="#fff" text-anchor="middle" id="hMcu">EFR32BG13 &middot; asleep</text>
+      <line id="hLink" x1="244" y1="75" x2="286" y2="75" stroke="#c9d3cc" stroke-width="3" stroke-dasharray="5 4"/><text x="265" y="64" font-family="IBM Plex Mono" font-size="10" fill="#5b6962" text-anchor="middle">BLE</text>
+      <rect x="290" y="30" width="62" height="92" rx="9" fill="#fffdf8" stroke="#17211e" stroke-width="2"/><text x="321" y="80" font-family="IBM Plex Mono" font-size="10" text-anchor="middle" id="hPhone">phone</text>
+    </svg>
+  </section>
+
+  <section class="wcard">
+    <h2>2 &middot; The code running now</h2>
+    <p class="sub">My logic, simplified into plain steps. The amber line is the one executing. Teal lines have already run in this pass.</p>
+    <div class="codes"><div id="cS"></div><div id="cT"></div><div id="cM"></div></div>
+    <h3 style="font-size:16px;margin:18px 0 8px">What just happened, in plain English</h3>
+    <div class="feed" id="feed" role="log" aria-live="off"></div>
+  </section>
+
+  <section class="wcard">
+    <h2>3 &middot; Turning light into a heart rate and SpO2</h2>
+    <p class="sub">The MAX30101 shines red and infrared light through the fingertip and reports how much comes back. Each heartbeat makes a small ripple on a big steady level.</p>
+    <canvas class="sc" id="ppg" height="250"></canvas>
+    <div class="legend"><span><i style="background:#c0392b"></i>red light</span><span><i style="background:#6a4fb3"></i>infrared light</span><span><i style="background:#17211e"></i>detected beats</span></div>
+    <div class="res" id="res"></div>
+  </section>
+
+  <section class="wcard">
+    <h2>4 &middot; Where the battery goes</h2>
+    <p class="sub">Current drawn over time, on a log scale. The thin baseline is sleep. Spikes are the Bluetooth radio. The wide plateau is the board awake and measuring.</p>
+    <canvas class="sc" id="cur" height="210"></canvas>
+    <div class="stats" style="margin-top:12px">
+      <div class="stat"><b>Average current</b><span id="avg">-</span><small>since reset (modeled)</small></div>
+      <div class="stat"><b>Time asleep</b><span id="slp">-</span><small>EM3 share of the time</small></div>
+    </div>
+    <div class="split" id="split"></div>
+    <p class="note" style="margin-top:12px">Only the sleep current and the radio event come from my own measurements. Everything else on this chart is an assumption, listed at the bottom of the page.</p>
+  </section>
+
+  <details>
+    <summary>How this maps to the source, and what is modeled</summary>
+    <ul>
+      <li><b>What runs:</b> a JavaScript model of the state machine in my HealthMonotoringSystem project (built with a teammate): schedule read, idle in EM3, then temperature, pressure and pulse sensor states, then reporting. The conversions use the same formulas as my code: temperature divided by 128, the pressure counts to psi to mmHg chain, 60000 divided by the beat gap for heart rate, and the ratio-of-ratios polynomial for SpO2. The code shown above is simplified, not a copy of the source.</li>
+      <li><b>Measured by me (Energy Profiler, EFR32BG13):</b> an advertising event peaks near 27 mA and averages about 5.8 mA over a 6.4 ms window, and the board sleeps at about 1.4 &micro;A between them.</li>
+      <li><b>Modeled assumptions:</b> awake current of 3.5 mA, an extra 6 mA while the pulse sensor LEDs run, a 3.5 s pulse measurement (0.5 s to settle, 3 s of samples), short sensor conversion times, and a 75 ms connection interval with 4 events skippable when connected.</li>
+      <li><b>Simplified:</b> the pulse peak detector. The real code uses fixed raw-count thresholds; this one scales to the signal. The heart-rate limits (50&ndash;200 bpm, at least 300 ms between beats), the finger test (red above 10000) and the SpO2 formula are the real ones.</li>
+      <li><b>Not simulated:</b> BLE connection setup, the display, and battery chemistry.</li>
+    </ul>
+  </details>
+</div>
+</main>
+<style>footer{max-width:1040px;margin:0 auto;padding:34px 20px 52px;color:var(--mute);font-size:14px}</style>
+<footer>&copy; 2026 Pradyumna Gudluru. Opinions and projects are my own.</footer>
+<script src="../../workbench/wb.js"></script>
+<script>
+
+const $=WB.$,f2=Math.fround;
+const P={iv:5,tc:36.6,mm:100,hr:72,sp:97,ns:5,finger:true,conn:true,adv:250};
+const SLEEP=0.0014,AWAKE=3.5,LED=6,RADIO=5.8,RPEAK=27.4,CONNINT=75,WIN=3000,SETTLE=500;
+const STATES=['sched_time','idle','req_tmp','rcv_tmp','req_mpr','rcv_mpr','req_max','rcv_max','data_display'];
+let S,U,R;
+const feed=new WB.Feed($('feed'),70);
+const codes={
+ s:new WB.Code($('cS'),{title:'System state machine',file:'one pass of the main loop',lines:[['sched','sched_time: ask the phone how often to measure','COUNT = seconds x 1000 / 10 ms'],['idle','idle: sleep in EM3, count 10 ms timer ticks',''],['wake','when the count is reached: leave EM3, enter EM1','wake up'],['tmp','req_tmp, rcv_tmp: read temperature',''],['mpr','req_mpr, rcv_mpr: read pressure',''],['max','req_max, rcv_max: read pulse and SpO2',''],['disp','data_display: report the four results','BLE'],['back','leave EM1, return to EM3, go to idle','sleep again']]}),
+ t:new WB.Code($('cT'),{title:'Temperature and pressure',file:'two small sensor reads',lines:[['ts','start a one-shot reading on the temperature sensor',''],['tw','  wait 1.5 ms for it to convert',''],['tr','  read the 16-bit result',''],['tc','  celsius = raw / 128','whole degrees'],['tf','  fahrenheit = celsius * 9 / 5 + 32',''],['ps','trigger a pressure reading',''],['pr','  read 24-bit counts',''],['pp','  psi = (counts - 0x19999A) * 25 / (0xE66666 - 0x19999A)',''],['pm','  mmHg = psi * 2.03602 * 25.4 - 620','']]}),
+ m:new WB.Code($('cM'),{title:'Pulse and SpO2',file:'MAX30101, the long one',lines:[['f','wait for a finger: red light level > 10000','give up after 200 polls'],['s','  settle for 500 ms',''],['r','  collect 3 s of red and infrared samples',''],['d','  differentiate to find each pulse peak',''],['b','  note the time of each beat','ignore gaps under 300 ms'],['h','  bpm = 60000 / ms between beats','valid only 50 to 200'],['q','  r = (AC / DC red) / (AC / DC infrared)','ratio of ratios'],['o','  SpO2 = 1.5958*r*r - 16.3068*r + 110.6898',''],['x','  hand the results to data_display','']]})
+};
+function gauss(){let u=0,v=0;while(!u)u=Math.random();v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+const chips=$('states');chips.innerHTML=STATES.map((s,i)=>(i?'<span class="arr">&rarr;</span>':'')+'<span class="tag" id="q_'+s+'">'+s+'</span>').join('');
+function newU(){return {state:'sched_time',hw:'',ppg:null,stage:0,res:null,mcu:'asleep',sent:false,txT:-1e9};}
+function reset(){
+  S={t:0,ph:'sched',iv:P.iv*1000,nextWake:Infinity,idleStart:0,cmds:[],seg:[],acc:{mcu:0,led:0,radio:0},nextRadio:P.adv,conn:P.conn,adv:P.adv,done:0};
+  U=newU();feed.clear();Object.values(codes).forEach(c=>{c.begin();c.status('waiting','');});
+  doSched(0,true);
+}
+const sched=t=>Math.max(t,R.now);
+function doSched(t0,first){
+  const t=sched(t0);
+  if(!S.conn){
+    R.push({t,task:'s',key:'sched',begin:1,kind:'m',fn:()=>{U.state='sched_time';},say:'<b>No phone yet.</b> The board advertises and waits for a phone to connect and write the measurement interval. Turn on <b>Phone connected</b>.'});
+    return;
+  }
+  S.ph='waitsched';
+  const iv=P.iv*1000;S.iv=iv;
+  R.push({t,task:'s',key:'sched',begin:1,kind:'m',fn:()=>{U.state='sched_time';},say:'<b>Boot.</b> Reads the schedule from the phone over BLE: measure every <b>'+P.iv+' s</b>. COUNT_REQUIRED = '+P.iv+' &times; 1000 &divide; 10 ms = <b>'+(iv/10)+'</b> timer ticks.'});
+  R.push({t:t+0.5,task:'s',key:'idle',kind:'m',fn:()=>{U.state='idle';U.mcu='EM3 deep sleep';},say:'Goes to <b>idle</b> and sleeps in EM3. Only the timer keeps running.'});
+  S.ph='idle';S.idleStart=t+0.5;S.nextWake=S.idleStart+iv;
+}
+const seg=(t0,t1,mA,k)=>S.seg.push({t0,t1,mA,k});
+function burst(t0){
+  const t=sched(t0);let off=0;S.ph='burst';
+  const iv=S.iv,fin=P.finger;
+  const E=(task,key,d,o)=>{R.push(Object.assign({t:t+off,task,key},o||{}));off+=d;};
+  /* values */
+  const raw=Math.round(P.tc*128),C=Math.trunc(raw/128),F=Math.trunc(C*9/5)+32;
+  const psi0=(P.mm+620)/(2.03602*25.4),counts=Math.round(0x19999A+psi0/25*(0xE66666-0x19999A));
+  const psi=(counts-0x19999A)*25/(0xE66666-0x19999A),mmHg=Math.round(psi*2.03602*25.4-620);
+  E('s','wake',0.05,{begin:1,kind:'m',fn:()=>{U.state='idle';U.mcu='EM1 awake';U.stage=0;},say:'<b>Timer count reached ('+(iv/10)+' ticks).</b> Removes the EM3 sleep requirement and enters EM1. The board is awake.'});
+  E('s','tmp',0.05,{kind:'m',fn:()=>{U.state='req_tmp';U.hw='tmp';},say:'State <b>req_tmp</b>: asks the temperature sensor for a reading.'});
+  E('t','ts',0.1,{begin:1,kind:'b',say:'Starts a one-shot conversion.'});
+  E('t','tw',1.5,{kind:'b',fn:()=>{U.state='rcv_tmp';},say:'Waits 1.5 ms. The sensor wakes, measures, and sleeps again by itself.'});
+  E('t','tr',0.1,{kind:'b',say:'Reads the 16-bit result: <b>'+raw+'</b> counts.'});
+  E('t','tc',0.02,{kind:'b',say:'<b>'+raw+' &divide; 128 = '+C+' &deg;C</b>. The code uses integer math, so it keeps whole degrees (the sensor itself saw '+P.tc.toFixed(1)+' &deg;C).'});
+  E('t','tf',0.02,{kind:'b',fn:()=>{U.res=Object.assign(U.res||{},{C,F});},say:C+' &times; 9 &divide; 5 + 32 = <b>'+F+' &deg;F</b>.'});
+  E('s','mpr',0.05,{kind:'m',fn:()=>{U.state='req_mpr';U.hw='mpr';},say:'State <b>req_mpr</b>: pressure next.'});
+  E('t','ps',0.1,{kind:'b',say:'Triggers a pressure reading.'});
+  E('t','pr',5,{kind:'b',fn:()=>{U.state='rcv_mpr';},say:'Reads 24-bit counts: <b>'+counts+'</b> (hex '+counts.toString(16).toUpperCase()+').'});
+  E('t','pp',0.02,{kind:'b',say:'Counts to pressure in psi: <b>'+psi.toFixed(3)+' psi</b>.'});
+  E('t','pm',0.02,{end:1,kind:'b',fn:()=>{U.res=Object.assign(U.res||{},{mm:mmHg});},say:'psi to mmHg, minus the 620 offset: <b>'+mmHg+' mmHg</b>.'});
+  E('s','max',0.05,{kind:'m',fn:()=>{U.state='req_max';U.hw='max';},say:'State <b>req_max</b>: now the slow one, the pulse sensor.'});
+  const tMax=t+off;let bpm=0,spo2=0,okB=false;
+  if(!fin){
+    E('m','f',500,{begin:1,kind:'a',fn:()=>{U.state='rcv_max';U.ppg=null;U.stage=0;},say:'Red light level stays below 10000: <b>no finger</b>. Polls up to 200 times (about 0.5 s here), then gives up. Heart rate and SpO2 are reported as <b>0</b>.'});
+    E('m','x',0.05,{end:1,kind:'a',fn:()=>{U.res=Object.assign(U.res||{},{bpm:0,spo2:0,why:'no finger'});},say:'Hands back 0 and 0.'});
+    seg(tMax,tMax+500,LED,'led');
+  }else{
+    const fs=400,n=WIN*fs/1000,ir=new Array(n),rd=new Array(n),ph0=Math.random();
+    const DCir=90000,DCrd=70000,acR=0.02,rr=(()=>{const a=1.5958422,b=-16.3068,c=110.6898-P.sp,d=b*b-4*a*c;return d>=0?(-b-Math.sqrt(d))/(2*a):0.5;})();
+    const hz=P.hr/60,ACir=DCir*acR,ACrd=DCrd*acR*rr;
+    for(let i=0;i<n;i++){const tt=i/fs,ph=(tt*hz+ph0)%1,p=Math.exp(-Math.pow((ph-0.25)/0.11,2)/2)+0.18*Math.exp(-Math.pow((ph-0.6)/0.09,2)/2);const nz=P.ns/100;ir[i]=DCir+ACir*(p-0.4)+gauss()*ACir*nz*0.6;rd[i]=DCrd+ACrd*(p-0.4)+gauss()*ACrd*nz*0.6;}
+    /* simplified detector */
+    const k=10,d=new Array(n).fill(0);for(let i=k;i<n;i++)d[i]=ir[i]-ir[i-k];
+    let mxI=-1e9,sum=0;for(const v of ir){mxI=Math.max(mxI,v);sum+=v;}const meanI=sum/n,lvl=meanI+0.45*(mxI-meanI);
+    const beats=[];let lastB=-1e9;
+    for(let i=k+1;i<n;i++){if(d[i-1]>0&&d[i]<=0&&ir[i]>lvl){const tm=i/fs*1000;if(tm-lastB>300){beats.push(i-Math.round(k/2));lastB=tm;}}}
+    const iv2=[];for(let i=1;i<beats.length;i++)iv2.push((beats[i]-beats[i-1])/fs*1000);
+    if(iv2.length){const m=iv2.reduce((a,b)=>a+b,0)/iv2.length;bpm=Math.round(60000/m);}
+    okB=bpm>=50&&bpm<=200;
+    const mean=a=>a.reduce((x,y)=>x+y,0)/a.length,dcI=mean(ir),dcR=mean(rd);
+    const pp=a=>Math.max(...a)-Math.min(...a),acI=pp(ir)/2,acRr=pp(rd)/2;
+    const r=(acRr/dcR)/(acI/dcI);spo2=Math.max(0,Math.min(100,1.5958422*r*r-16.3068*r+110.6898));
+    const dec=[];for(let i=0;i<n;i+=4)dec.push([ir[i],rd[i]]);
+    const ppg={dec,beats:beats.map(b=>b/4),dI:dcI,dR:dcR,aI:acI,aR:acRr,n:dec.length};
+    E('m','f',0.05,{begin:1,kind:'a',fn:()=>{U.state='rcv_max';},say:'Red light level is <b>'+Math.round(dcR)+'</b>, above 10000: a finger is on the sensor.'});
+    E('m','s',SETTLE,{kind:'a',fn:()=>{U.stage=0;U.ppg=null;},say:'Waits 500 ms for the reading to settle after the finger lands.'});
+    E('m','r',WIN,{kind:'a',fn:()=>{U.ppg=ppg;U.stage=1;},say:'Collects <b>3 seconds</b> of red and infrared samples (modeled at 400 per second). The big steady level is the tissue. The small ripple is blood pulsing.'});
+    E('m','d',0.5,{kind:'a',fn:()=>{U.stage=2;},say:'Subtracts each sample from one 25 ms earlier. Where the rise turns into a fall near the top of a ripple, there is a pulse peak.'});
+    E('m','b',0.2,{kind:'a',fn:()=>{U.stage=3;},say:'Found <b>'+beats.length+' beats</b>. Gaps under 300 ms would be thrown out as noise.'});
+    E('m','h',0.05,{kind:'a',say:iv2.length?'Average gap between beats is '+Math.round(iv2.reduce((a,b)=>a+b,0)/iv2.length)+' ms, so 60000 &divide; '+Math.round(iv2.reduce((a,b)=>a+b,0)/iv2.length)+' = <b>'+bpm+' bpm</b>. '+(okB?'That is inside 50&ndash;200, so it is accepted.':'<b>Outside 50&ndash;200, so the code rejects it</b> and reports 0.'):'Fewer than two beats, so no heart rate.'});
+    E('m','q',0.05,{kind:'a',fn:()=>{U.stage=4;},say:'Red: AC '+Math.round(acRr)+' / DC '+Math.round(dcR)+'. Infrared: AC '+Math.round(acI)+' / DC '+Math.round(dcI)+'. Ratio of ratios r = <b>'+r.toFixed(3)+'</b>.'});
+    E('m','o',0.02,{kind:'a',say:'1.5958 &times; '+r.toFixed(3)+'&sup2; &minus; 16.3068 &times; '+r.toFixed(3)+' + 110.6898 = <b>'+spo2.toFixed(1)+'%</b>.'});
+    const rb=okB?bpm:0,rs=Math.round(spo2);
+    E('m','x',0.05,{end:1,kind:'a',fn:()=>{U.res=Object.assign(U.res||{},{bpm:rb,spo2:rs,why:okB?'':'heart rate out of range'});},say:'Hands '+rb+' bpm and '+rs+'% to data_display.'});
+    seg(tMax,tMax+SETTLE+WIN,LED,'led');
+    bpm=rb;spo2=rs;
+  }
+  S.lastRes={C,F,mm:mmHg,bpm,spo2};
+  E('s','disp',0.2,{kind:'m',fn:()=>{U.state='data_display';U.hw='';},say:S.conn?'State <b>data_display</b>: reports temperature, pressure, heart rate and SpO2 to the phone over BLE.':'State <b>data_display</b>: shows the results, but <b>no phone is connected</b>, so nothing is sent.'});
+  const tx=t+off;
+  if(S.conn)R.push({t:tx,task:'s',key:'disp',kind:'m',fn:()=>{U.txT=performance.now();U.sent=true;},say:'Sent: <b>'+C+' &deg;C, '+mmHg+' mmHg, '+bpm+' bpm, '+spo2+'%</b>.'});
+  E('s','back',0.1,{end:1,kind:'m',fn:()=>{U.state='idle';U.mcu='EM3 deep sleep';U.hw='';U.sent=S.conn;},say:'Removes the EM1 requirement and adds EM3. Back to <b>idle</b> and asleep.'});
+  seg(t,t+off,AWAKE,'mcu');
+  S.ph='idle';S.idleStart=t+off;S.nextWake=S.idleStart+iv;
+}
+function step(){
+  const t=++S.t;
+  if(t>=S.nextRadio){
+    if(S.conn){seg(t,t+2,8,'radio');S.nextRadio=t+CONNINT*5;}
+    else{seg(t,t+6.4,RADIO,'radio');S.nextRadio=t+S.adv;}
+  }
+  while(S.cmds.length){const c=S.cmds.shift();
+    if(c==='iv'&&S.conn){S.iv=P.iv*1000;if(S.ph==='idle'){S.nextWake=S.idleStart+S.iv;R.push({t:sched(t),task:'s',key:'sched',begin:1,kind:'m',say:'<b>Phone wrote a new interval: '+P.iv+' s.</b> COUNT_REQUIRED becomes '+(S.iv/10)+' ticks.'});R.push({t:sched(t)+0.3,task:'s',key:'idle',end:1,kind:'m',say:'Back to counting ticks.'});}}
+    if(c==='conn'){const on=P.conn;S.conn=on;S.nextRadio=t+5;
+      R.push({t:sched(t),task:'s',key:'idle',kind:'m',say:on?'<b>Phone connected.</b> The board stops advertising and uses connection events instead.':'<b>Phone disconnected.</b> The board goes back to advertising every '+S.adv+' ms.'});
+      if(on&&S.ph==='sched')doSched(t);}
+    if(c==='adv')S.adv=P.adv;
+  }
+  if(S.ph==='idle'&&t>=S.nextWake)burst(t);
+  /* fold old segments into accumulators */
+  const lo=t-30000;while(S.seg.length&&S.seg[0].t1<lo){const g=S.seg.shift();S.acc[g.k]+=g.mA*(g.t1-g.t0);}
+}
+function onItem(it){
+  if(it.quiet){if(it.fn)it.fn();return;}
+  const cv=codes[it.task];
+  if(it.begin){cv.begin();cv.status('running','run');}
+  cv.mark(it.key);
+  if(it.fn)it.fn();
+  if(it.say)feed.say(it.kind||it.task,it.say,'t = '+(it.t/1000).toFixed(2)+' s');
+  if(it.end)cv.idle();
+}
+/* inputs */
+WB.slider('iv',v=>v+' s',v=>{P.iv=v;S.cmds.push('iv');});
+WB.slider('tc',v=>(v/10).toFixed(1)+' \u00b0C',v=>{P.tc=v/10;});
+WB.slider('mm',v=>v+' mmHg',v=>{P.mm=v;});
+WB.slider('hr',v=>v+' bpm'+((v<50)?' (code rejects)':''),v=>{P.hr=v;});
+WB.slider('sp',v=>v+' %',v=>{P.sp=v;});
+WB.slider('ns',v=>v+' %',v=>{P.ns=v;});
+WB.slider('adv',v=>v+' ms',v=>{P.adv=v;S.cmds.push('adv');});
+WB.toggle('finger',on=>{P.finger=on;});
+WB.toggle('conn',on=>{P.conn=on;S.cmds.push('conn');});
+/* drawing */
+const C=n=>WB.css(n);
+function drawPpg(){
+  const [x,w,h]=WB.fit($('ppg'));x.clearRect(0,0,w,h);const p=U.ppg;
+  x.font='12px IBM Plex Mono, monospace';x.textBaseline='middle';x.textAlign='center';
+  if(!p){x.fillStyle='#5b6962';x.fillText(U.state==='rcv_max'?'waiting for the pulse sensor':'The pulse signal appears here during a measurement',w/2,h/2);return;}
+  const L=8,Rm=8,pw=w-L-Rm,X=i=>L+i/(p.n-1)*pw;
+  const hH=(h-30)/2;
+  [[0,'#6a4fb3','IR',0,p.dI,p.aI],[1,'#c0392b','RED',1,p.dR,p.aR]].forEach(([ch,col,nm,row,dc,ac])=>{
+    const y0=10+row*(hH+10),Y=v=>y0+hH/2-(v-dc)/(ac*3.2)*hH/2;
+    x.strokeStyle='#e1ddd0';x.lineWidth=1;x.beginPath();x.moveTo(L,y0+hH/2);x.lineTo(w-Rm,y0+hH/2);x.stroke();
+    x.strokeStyle=col;x.lineWidth=1.8;x.beginPath();p.dec.forEach((s,i)=>{const yy=Math.max(y0,Math.min(y0+hH,Y(s[ch])));i?x.lineTo(X(i),yy):x.moveTo(X(i),yy);});x.stroke();
+    x.fillStyle=col;x.textAlign='left';x.font='600 11px IBM Plex Mono, monospace';x.fillText(nm,L+4,y0+8);
+    if(U.stage>=4){x.strokeStyle='#17211e';x.lineWidth=1.4;x.beginPath();x.moveTo(w-Rm-26,Y(dc+ac));x.lineTo(w-Rm-26,Y(dc-ac));x.stroke();x.fillStyle='#17211e';x.textAlign='right';x.font='11px IBM Plex Mono, monospace';x.fillText('AC',w-Rm-32,y0+hH/2-4);x.fillText('DC level',w-Rm-32,y0+hH/2+10);}
+  });
+  if(U.stage>=3){x.strokeStyle='#17211e';x.lineWidth=1.4;x.setLineDash([3,3]);p.beats.forEach(b=>{x.beginPath();x.moveTo(X(b),6);x.lineTo(X(b),h-22);x.stroke();});x.setLineDash([]);}
+  x.fillStyle='#5b6962';x.font='11px IBM Plex Mono, monospace';x.textAlign='center';[0,1,2,3].forEach(s=>x.fillText(s+' s',L+s/3*pw*(s===3?0.985:1)+(s===0?10:0),h-8));
+  if(U.stage===2){x.fillStyle='#17211e';x.textAlign='left';x.fillText('looking for where each rise turns into a fall',L+4,h-22);}
+}
+function integ(now){
+  let a={mcu:S.acc.mcu,led:S.acc.led,radio:S.acc.radio};
+  S.seg.forEach(g=>{const o=Math.max(0,Math.min(g.t1,now)-g.t0);a[g.k]+=g.mA*o;});
+  return a;
+}
+function drawCur(now){
+  const [x,w,h]=WB.fit($('cur'));x.clearRect(0,0,w,h);
+  const win=12000,t1=now+300,t0=t1-win,L=56,Rm=8,Tp=8,B=24,pw=w-L-Rm,ph=h-Tp-B;
+  const lo=Math.log10(0.001),hi=Math.log10(100),Y=m=>Tp+ph-(Math.log10(Math.max(m,0.001))-lo)/(hi-lo)*ph,X=t=>L+(t-t0)/win*pw;
+  x.font='10px IBM Plex Mono, monospace';x.textBaseline='middle';x.textAlign='right';
+  [[0.001,'1 \u00b5A'],[0.01,'10 \u00b5A'],[0.1,'100 \u00b5A'],[1,'1 mA'],[10,'10 mA'],[100,'100 mA']].forEach(([v,t])=>{x.strokeStyle='#e1ddd0';x.lineWidth=1;x.beginPath();x.moveTo(L,Y(v));x.lineTo(w-Rm,Y(v));x.stroke();x.fillStyle='#5b6962';x.fillText(t,L-4,Y(v));});
+  /* sleep baseline */
+  x.strokeStyle=C('--teal');x.lineWidth=2;x.beginPath();x.moveTo(L,Y(SLEEP));x.lineTo(w-Rm,Y(SLEEP));x.stroke();
+  S.seg.forEach(g=>{if(g.t1<t0||g.t0>t1)return;const a=Math.max(g.t0,t0),b=Math.min(g.t1,t1),xa=X(a),xb=Math.max(xa+1.5,X(b));
+    if(g.k==='radio'){x.strokeStyle='#6a4fb3';x.lineWidth=1.6;x.beginPath();x.moveTo(xa,Y(SLEEP));x.lineTo(xa,Y(g.mA===RADIO?RPEAK:g.mA));x.stroke();}
+    else{const y=Y(g.k==='led'?AWAKE+LED:g.mA);x.fillStyle=g.k==='led'?'rgba(217,138,31,.45)':'rgba(15,122,120,.22)';x.fillRect(xa,y,xb-xa,Y(SLEEP)-y);x.strokeStyle=g.k==='led'?C('--amber'):C('--teal');x.lineWidth=1.6;x.beginPath();x.moveTo(xa,y);x.lineTo(xb,y);x.stroke();}});
+  x.fillStyle='#5b6962';x.textAlign='center';x.textBaseline='alphabetic';
+  for(let t=Math.ceil(t0/2000)*2000;t<=t1;t+=2000){x.fillText((t/1000)+' s',X(t),h-6);}
+  x.strokeStyle='#17211e';x.lineWidth=1.5;x.beginPath();x.moveTo(X(now),Tp);x.lineTo(X(now),Tp+ph);x.stroke();
+}
+function setSplit(a,now){
+  const slp=SLEEP*now,tot=a.mcu+a.led+a.radio+slp||1;
+  const row=(n,v,col)=>'<div class="row"><span>'+n+'</span><div class="bar"><div style="width:'+(v/tot*100).toFixed(1)+'%;background:'+col+'"></div></div><span>'+(v/tot*100).toFixed(1)+'%</span></div>';
+  $('split').innerHTML='<div style="font:600 12px var(--font-mono)">Share of charge used</div>'+row('MCU awake',a.mcu,C('--teal'))+row('Pulse LEDs',a.led,C('--amber'))+row('Radio',a.radio,'#6a4fb3')+row('Sleep',slp,'#9aa7a0');
+  return tot;
+}
+function render(now){
+  $('clock').textContent='t = '+(now/1000).toFixed(2)+' s';
+  STATES.forEach(s=>{const e=$('q_'+s);e.classList.toggle('hl',U.state===s);});
+  $("emode").textContent=U.mcu==='EM1 awake'?'EM1 awake, measuring':'EM3 deep sleep';
+  $("emode").style.color=U.mcu==='EM1 awake'?C('--amber'):C('--teal');
+  $('hMcu').textContent='EFR32BG13 \u00b7 '+(U.mcu==='EM1 awake'?'awake (EM1)':'asleep (EM3)');
+  const ids={tmp:'hTmp',mpr:'hMpr',max:'hMax'};Object.entries(ids).forEach(([k,id])=>$(id).setAttribute('fill',U.hw===k?'rgba(217,138,31,.45)':'#fff'));
+  const on=performance.now()-U.txT<900;$('hLink').setAttribute('stroke',on?'#6a4fb3':(S.conn?'#7fb8b6':'#c9d3cc'));$('hLink').setAttribute('stroke-dasharray',on?'0':(S.conn?'0':'5 4'));
+  $('hPhone').textContent=S.conn?'phone\nconnected':'phone';$('hPhone').textContent=S.conn?'connected':'not connected';
+  if(S.ph==='idle'){const total=S.nextWake-S.idleStart,el=Math.max(0,Math.min(total,now-S.idleStart));$('prog').style.width=(el/total*100)+'%';$('cnt').textContent='tick '+Math.floor(el/10)+' / '+Math.round(total/10);$('progNote').textContent='Counting 10 ms timer ticks until the next measurement ('+((total-el)/1000).toFixed(1)+' s to go).';}
+  else if(S.ph==='burst'){$('prog').style.width='100%';$('prog').style.background=C('--amber');$('cnt').textContent='measuring';$('progNote').textContent='Awake: running one pass through the sensor states.';}
+  else{$('prog').style.width='0%';$('cnt').textContent='';$('progNote').textContent=S.conn?'Waiting for the schedule from the phone.':'Waiting for a phone to connect and set the schedule.';}
+  if(S.ph==='idle')$('prog').style.background=C('--teal');
+  const r=U.res;$('res').innerHTML=r?['<div class="stat"><b>Temperature</b><span>'+r.C+' \u00b0C / '+r.F+' \u00b0F</span></div>','<div class="stat"><b>Pressure</b><span>'+r.mm+' mmHg</span></div>','<div class="stat"><b>Heart rate</b><span>'+(r.bpm?r.bpm+' bpm':'invalid')+'</span>'+(r.why&&!r.bpm?'<small>'+r.why+'</small>':'')+'</div>','<div class="stat"><b>SpO2</b><span>'+(r.spo2?r.spo2+' %':'invalid')+'</span></div>','<div class="stat"><b>Sent to phone</b><span>'+(U.sent?'yes':'no')+'</span></div>'].join(''):'<div class="stat"><b>Results</b><span>none yet</span><small>they appear after the first pass</small></div>';
+  const a=integ(now),tot=setSplit(a,now);
+  const avg=now>0?tot/now:0;$('avg').textContent=avg>=1?avg.toFixed(2)+' mA':(avg*1000).toFixed(0)+' \u00b5A';
+  const awake=a.mcu/AWAKE;$('slp').textContent=now>0?Math.max(0,100-awake/now*100).toFixed(1)+' %':'-';
+  drawPpg();drawCur(now);
+}
+R=new WB.Runner({reset,step,time:()=>S.t,onItem,render,speed:16,lineMs:450});
+WB.bindRun(R,{});
+R.reset();R.start();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The V-model on one page, Pradyumna Gudluru</title>
+<meta name="claude:search" content="The V-model on one page. Write the test when you write the requirement.">
+<style>
+/* Layout idea: same graph-paper notebook as the home page; a single vertical timeline with a teal work lane and an amber education lane. */
+:root{
+  --bg:#f7f5ee; --paper:#fffdf8; --ink:#17211e; --mute:#5b6962; --line:#e1ddd0; --grid:#ece8da;
+  --teal:#0f7a78; --amber:#d98a1f; --panel:#0f1b19; --panel-ink:#cfe6dc; --panel-mute:#7fa092;
+  --font-body:'IBM Plex Sans',system-ui,sans-serif; --font-mono:'IBM Plex Mono',ui-monospace,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:16px/1.6 var(--font-body);background-color:var(--bg);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
+h1,h2,h3{text-wrap:balance;line-height:1.15;margin:0}
+a{color:var(--teal)}
+:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:5;background:rgba(247,245,238,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1040px;margin:0 auto;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px 24px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font:600 15px var(--font-body);color:var(--ink);text-decoration:none}
+.logo{width:30px;height:30px;border-radius:8px;background:var(--panel);display:grid;place-items:center}
+.top nav{display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center}
+.top nav a,.top nav .soon{font-size:14px;color:var(--mute);text-decoration:none}
+.top nav a:hover,.top nav a[aria-current]{color:var(--teal)}
+.top nav a[aria-current]{font-weight:600}
+.soon{opacity:.6;cursor:default}
+.soon i{font:500 10px var(--font-mono);font-style:normal;border:1px solid var(--line);border-radius:99px;padding:1px 6px;margin-left:5px;background:var(--paper)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.eyebrow{font:500 12px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin:0 0 10px}
+.btn{display:inline-block;padding:10px 16px;border-radius:8px;border:1.5px solid var(--ink);text-decoration:none;font-weight:600;font-size:15px;color:var(--ink);background:var(--paper);box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s;cursor:pointer;font-family:var(--font-body)}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn.pri{background:var(--teal);color:#fff}
+</style>
+<header class="top"><div class="in">
+  <a class="brand" href="../../"><span class="logo" aria-hidden="true"><svg width="20" height="14" viewBox="0 0 20 14"><path d="M1 8h3l2-6 3 10 2-8 2 4h6" fill="none" stroke="#d98a1f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Pradyumna Gudluru</a>
+  <nav aria-label="Main">
+    <a href="../../">Home</a>
+    <a href="../../projects/">Projects</a>
+    <a href="../../workbench/">Workbench</a>
+    <a href="../" aria-current="page">Tinker &amp; Ponder</a>
+    <a href="../../about/">About</a>
+  </nav>
+</div></header>
+
+<main>
+<style>
+.post{padding-block:44px 6px;max-width:720px}
+.back{display:inline-block;margin-bottom:18px;font:500 14px var(--font-mono);text-decoration:none}
+.post h1{font-size:clamp(28px,5.4vw,42px);letter-spacing:-.02em;font-weight:700}
+.post .lead{margin:14px 0 0;color:var(--ink);font-size:19px;line-height:1.55}
+.inshort{margin:22px 0 0;border:1.5px solid var(--ink);border-radius:12px;background:var(--paper);box-shadow:4px 4px 0 var(--teal);padding:14px 16px}
+.inshort b{font:600 12px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--teal);display:block;margin-bottom:6px}
+.inshort ul{margin:0;padding-left:20px}.inshort li{margin:3px 0}
+.fig{margin:24px 0;border:1.5px solid var(--ink);border-radius:12px;background:var(--paper);box-shadow:4px 4px 0 var(--ink);padding:12px 10px 8px}
+.fig svg{width:100%;height:auto;display:block}
+.fig .m{font-family:var(--font-mono)}
+.fig text{font-family:var(--font-body)}
+.fig text.m{font-family:var(--font-mono)}
+.fig figcaption{font:500 13px var(--font-mono);color:var(--mute);padding:8px 6px 0;text-align:center}
+.prose{margin-top:8px;font-size:17px}
+.prose h2{font-size:22px;margin:30px 0 8px;letter-spacing:-.01em}
+.prose p{margin:0 0 14px}
+.prose ul,.prose ol{margin:0 0 14px;padding-left:22px}
+.prose li{margin-bottom:6px}
+.tw{overflow-x:auto;margin:22px 0 18px;border:1.5px solid var(--ink);border-radius:12px;background:var(--paper);box-shadow:4px 4px 0 var(--ink)}
+.tw table{border-collapse:collapse;min-width:640px;width:100%;font-size:15px}
+.tw th,.tw td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+.tw th{font:600 12px var(--font-mono);letter-spacing:.05em;text-transform:uppercase;background:#f1eedf}
+.tw tr:last-child td{border-bottom:0}
+.take{margin:30px 0 0;border:1.5px solid var(--ink);border-left:6px solid var(--amber);border-radius:10px;background:var(--paper);padding:14px 16px;box-shadow:4px 4px 0 var(--ink)}
+.take b{font:600 12px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--teal);display:block;margin-bottom:4px}
+.take p{margin:0}
+footer{max-width:1040px;margin:0 auto;padding:34px 20px 52px;color:var(--mute);font-size:14px}
+@media (max-width:640px){.tw{box-shadow:none;border:0;background:transparent}.tw table{min-width:0}.tw thead{display:none}.tw tr{display:block;background:var(--paper);border:1.5px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink);padding:10px 14px;margin-bottom:16px}.tw td{display:block;border:0;padding:4px 0}.tw td::before{content:attr(data-label);display:block;font:600 11px var(--font-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--teal)}}
+</style>
+<article class="wrap post">
+  <a class="back" href="../">&larr; Tinker &amp; Ponder</a>
+  <p class="eyebrow">Bench notes</p>
+  <h1>The V-model on one page</h1>
+  <p class="lead">Every embedded team has lived the late-test surprise: the code is done, the deadline is close, and only now does anyone ask whether the product does what was wanted. The V-model is the habit that prevents it.</p>
+  <div class="inshort"><b>The short version</b><ul><li>Design goes down the left side, in four stages.</li><li>Testing comes back up the right side, one matching test per stage.</li><li>Each test is planned when its design stage is written, not at the end.</li></ul>
+</div>
+  <figure class="fig"><svg viewBox="0 0 360 262" role="img" aria-label="The V-model: four design stages going down on the left, four matching test stages going up on the right, with dashed lines pairing each design stage to the test that checks it"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L7 4L0 8z" fill="#17211e"/></marker></defs><text x="4" y="14" font-size="10" text-anchor="start" font-weight="600" fill="#0f7a78" class="m">DESIGN, going down</text><text x="356" y="14" font-size="10" text-anchor="end" font-weight="600" fill="#d98a1f" class="m">TEST, going up</text><line x1="108" y1="47.0" x2="252" y2="47.0" stroke="#d98a1f" stroke-width="1.6" stroke-dasharray="5 4"/><text x="180" y="42.0" font-size="10" text-anchor="middle" font-weight="500" fill="#5b6962" class="m">checks</text><line x1="128" y1="105.0" x2="232" y2="105.0" stroke="#d98a1f" stroke-width="1.6" stroke-dasharray="5 4"/><text x="180" y="100.0" font-size="10" text-anchor="middle" font-weight="500" fill="#5b6962" class="m">checks</text><line x1="148" y1="163.0" x2="212" y2="163.0" stroke="#d98a1f" stroke-width="1.6" stroke-dasharray="5 4"/><text x="180" y="158.0" font-size="10" text-anchor="middle" font-weight="500" fill="#5b6962" class="m">checks</text><rect x="4" y="26" width="104" height="42" rx="8" fill="#dff0ee" stroke="#0f7a78" stroke-width="1.5"/><text x="56.0" y="51.2" font-size="12" text-anchor="middle" font-weight="600" fill="#17211e">Requirements</text><rect x="252" y="26" width="104" height="42" rx="8" fill="#fbebd0" stroke="#d98a1f" stroke-width="1.5"/><text x="304.0" y="51.2" font-size="12" text-anchor="middle" font-weight="600" fill="#17211e">Acceptance test</text><rect x="24" y="84" width="104" height="42" rx="8" fill="#dff0ee" stroke="#0f7a78" stroke-width="1.5"/><text x="76.0" y="109.2" font-size="12" text-anchor="middle" font-weight="600" fill="#17211e">System design</text><rect x="232" y="84" width="104" height="42" rx="8" fill="#fbebd0" stroke="#d98a1f" stroke-width="1.5"/><text x="284.0" y="109.2" font-size="12" text-anchor="middle" font-weight="600" fill="#17211e">System test</text><rect x="44" y="142" width="104" height="42" rx="8" fill="#dff0ee" stroke="#0f7a78" stroke-width="1.5"/><text x="96.0" y="167.2" font-size="12" text-anchor="middle" font-weight="600" fill="#17211e">Software design</text><rect x="212" y="142" width="104" height="42" rx="8" fill="#fbebd0" stroke="#d98a1f" stroke-width="1.5"/><text x="264.0" y="167.2" font-size="12" text-anchor="middle" font-weight="600" fill="#17211e">Integration test</text><rect x="64" y="200" width="104" height="42" rx="8" fill="#dff0ee" stroke="#0f7a78" stroke-width="1.5"/><text x="116.0" y="225.2" font-size="12" text-anchor="middle" font-weight="600" fill="#17211e">Coding</text><rect x="192" y="200" width="104" height="42" rx="8" fill="#fbebd0" stroke="#d98a1f" stroke-width="1.5"/><text x="244.0" y="225.2" font-size="12" text-anchor="middle" font-weight="600" fill="#17211e">Unit test</text><line x1="56.0" y1="68" x2="76.0" y2="83" stroke="#0f7a78" stroke-width="1.8" marker-end="url(#ah)"/><line x1="284.0" y1="84" x2="304.0" y2="69" stroke="#d98a1f" stroke-width="1.8" marker-end="url(#ah)"/><line x1="76.0" y1="126" x2="96.0" y2="141" stroke="#0f7a78" stroke-width="1.8" marker-end="url(#ah)"/><line x1="264.0" y1="142" x2="284.0" y2="127" stroke="#d98a1f" stroke-width="1.8" marker-end="url(#ah)"/><line x1="96.0" y1="184" x2="116.0" y2="199" stroke="#0f7a78" stroke-width="1.8" marker-end="url(#ah)"/><line x1="244.0" y1="200" x2="264.0" y2="185" stroke="#d98a1f" stroke-width="1.8" marker-end="url(#ah)"/><line x1="168" y1="221.0" x2="191" y2="221.0" stroke="#17211e" stroke-width="1.8" marker-end="url(#ah)"/></svg><figcaption>Dashed lines pair each design stage with the test that checks it.</figcaption></figure>
+  <div class="prose">
+<h2>Going down: from wanting to writing</h2>
+<p>Requirements say what the product must do. System design splits that work between hardware and software. Software design decides the modules and how they talk to each other. Then, at the bottom of the V, comes coding.</p>
+<h2>Going up: proving each layer</h2>
+<p>Now walk back up. Unit tests check the code. Integration tests check that modules work together. System tests check the whole product against the system design. Acceptance tests check it against the original requirements.</p>
+<p>Notice the pairing. Every stage on the way down has a test waiting on the way up.</p>
+<h2>Why the dashed lines matter</h2>
+<p>The pairing is the whole idea. When you write a requirement, you also write how you will prove it. A requirement you can't test is a wish, and it is much cheaper to find that out on day one than in the last week.</p>
+<h2>Why automotive cares</h2>
+<p>Standards such as ISO 26262 ask for traceability. You should be able to point from a requirement to its design, to the code, and to the test that showed it works. The V is simply that chain drawn as a shape.</p>
+  <div class="take"><b>Takeaway</b><p>Write the test at the same moment you write the requirement.</p></div>
+  </div>
+</article>
+</main>
+<footer>&copy; 2026 Pradyumna Gudluru. Opinions and projects are my own.</footer>
+
+
+</body>
+</html>
