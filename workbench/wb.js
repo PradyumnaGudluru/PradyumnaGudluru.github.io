@@ -34,11 +34,11 @@ WB.Runner=function(o){
     if(R.follow){
       if(R.Q.length){R.wait-=dt;if(R.wait<=0){take();R.wait=R.lineMs;}return;}
       const target=R.now+dt*R.speed;
-      let g=0;while(o.time()+1<=target&&!R.Q.length&&g++<120)o.step();
+      const tb=performance.now();while(o.time()+1<=target&&!R.Q.length&&performance.now()-tb<8)o.step();
       if(!R.Q.length)R.now=(o.time()+1<=target)?o.time():target;
     }else{
       const target=R.now+dt*R.speed;
-      let g=0;while(o.time()+1<=target&&g++<120)o.step();
+      const tb=performance.now();while(o.time()+1<=target&&performance.now()-tb<8)o.step();
       R.now=(o.time()+1<=target)?o.time():target;
       let n=0;for(const q of R.Q){if(q.t<=R.now)n++;else break;}
       while(R.Q.length&&R.Q[0].t<=R.now){R.Q[0].quiet=(n-->12);take();}
@@ -49,7 +49,7 @@ WB.Runner=function(o){
     if(R.Q.length){take();R.wait=R.lineMs;}
   };
   let last=performance.now();
-  function frame(n){const dt=Math.min(100,n-last);last=n;if(!R.paused)R.advance(dt);o.render(R.now);requestAnimationFrame(frame);}
+  function frame(n){const dt=Math.min(1000,n-last);last=n;if(!R.paused)R.advance(dt);o.render(R.now);requestAnimationFrame(frame);}
   R.start=()=>{last=performance.now();requestAnimationFrame(frame);};
 };
 /* Small control helpers */
