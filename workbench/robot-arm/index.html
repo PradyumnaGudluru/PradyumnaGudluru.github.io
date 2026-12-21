@@ -86,6 +86,7 @@ a{color:var(--teal)}
   </div>
   </section>
 
+  <div class="wbgrid"><aside class="side">
   <section class="wcard">
     <h2>1 &middot; Give it something to react to</h2>
     <p class="sub">This stands in for the real sensor. The firmware reads it every 25 ms.</p>
@@ -119,11 +120,12 @@ a{color:var(--teal)}
       <label style="font-size:13px;color:var(--mute)">Time speed <select id="speed" class="wsel"><option value="0.25">0.25x</option><option value="1" selected>1x</option><option value="4">4x</option><option value="16">16x</option></select></label></div>
     <p class="note" style="margin-top:12px"><b>Follow the code</b> pauses the clock whenever a task runs and plays it one line at a time. <b>Run live</b> lets time flow, which is faster but harder to read. Use <b>Step one line</b> to go at your own pace.</p>
   </section>
+  </aside><div class="mainc">
 
   <section class="wcard">
     <h2>What you are moving</h2>
     <p class="sub">A four-axis arm like the one in my project, drawn as a clean model. The base servo swings the whole arm. The shoulder servo lifts it like a crane. <b>Solid</b> is where the servos are now. <b>Dashed amber</b> is where the code last told them to go.</p>
-    <canvas class="sc" id="arm" height="330"></canvas>
+    <canvas class="sc" id="arm" height="380"></canvas>
     <p class="cap" style="text-align:left;margin-top:8px" id="capArm2"></p>
     <div class="armrow"><div class="board"><div class="pcb" id="pcb"><i></i></div></div><div><p style="margin:0;font-weight:600">The hand-held sensor</p><p class="cap" style="text-align:left" id="capBoard">roll 0&deg; pitch 0&deg;</p><p class="note" style="margin-top:8px">The board tilts the moment you move a slider. The arm only moves after the code has read the sensor, decided, and written a new PWM value, and then the servo needs time to turn. Watch both gaps.</p></div></div>
     <p class="note" style="margin-top:12px">Servos in the project take about 100 ms to turn 60&deg; (from my timing analysis), so the arm moves at up to 600&deg; per second here. The look, link lengths and shoulder angle range are stylized, not measured.</p>
@@ -185,6 +187,7 @@ a{color:var(--teal)}
     <div id="con" role="log" aria-live="off"></div>
   </section>
 
+  </div></div>
   <details>
     <summary>How this maps to the source, and what is modeled</summary>
     <ul>
@@ -389,7 +392,7 @@ function slew(){const n=performance.now(),dt=Math.min(100,n-lastPerf);lastPerf=n
 const CAMT=-0.9,CAMP=0.42;const TR=[];
 function drawArm(tb,ta){
   const [x,w,h]=WB.fit($('arm'));x.clearRect(0,0,w,h);
-  const s=Math.min(w/37,(h-64)/24),cx=w/2,cy=h-42;
+  const s=Math.min(w/37,(h-28)/26.5),cx=w/2,cy=h-14-5.9*s;
   const cT=Math.cos(CAMT),sT=Math.sin(CAMT),cP=Math.cos(CAMP),sP=Math.sin(CAMP);
   const scr=(X,Y,Z)=>{const xr=X*cT-Y*sT,yr=X*sT+Y*cT;return [cx+xr*s,cy-(Z*cP+yr*sP)*s,yr];};
   const wp=(psi,u,v,z)=>scr(u*Math.cos(psi)-v*Math.sin(psi),u*Math.sin(psi)+v*Math.cos(psi),z);
