@@ -219,6 +219,7 @@ function reset(){
   U=newU();SV.b=90;SV.a=29.5;TR.length=0;feed.clear();$('con').textContent='';Object.values(codes).forEach(c=>{c.begin();c.status('waiting','');});
   conLine('s','Final Project');conLine('s','Sys Clock Speed: 16000000 Hz');
   runReady(0);
+  const first=R.Q.splice(0);first.forEach(it=>{it.quiet=true;onItem(it);R.now=Math.max(R.now,it.t);});
 }
 function conLine(c,m){const d=document.createElement('div');d.className=c;d.textContent=m;const con=$('con');con.appendChild(d);while(con.childNodes.length>200)con.removeChild(con.firstChild);con.scrollTop=con.scrollHeight;}
 function sensor(){
@@ -499,6 +500,7 @@ function render(now){
 R=new WB.Runner({reset,step,time:()=>S.t,onItem,render,speed:1,lineMs:450});
 WB.bindRun(R,{reset:()=>{}});
 R.reset();R.start();
+document.querySelector('#mode button[data-v=live]').click();
 
 </script>
 </body>
