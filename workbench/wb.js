@@ -2,7 +2,7 @@
 (function(){
 const WB=window.WB={};
 WB.$=id=>document.getElementById(id);
-WB.fit=function(cv){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;const w=Math.round(r.width*d),h=Math.round(+cv.getAttribute('height')*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);return [x,r.width,+cv.getAttribute('height')];};
+WB.fit=function(cv){if(!cv._h)cv._h=+cv.getAttribute('height');const H=cv._h;cv.style.height=H+'px';const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;const w=Math.round(r.width*d),h=Math.round(H*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);return [x,r.width,H];};
 WB.css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 WB.esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 /* Code viewer: spec={title,file,lines:[[key,text,comment],...]} */
