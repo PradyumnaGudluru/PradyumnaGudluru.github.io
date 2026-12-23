@@ -23,12 +23,13 @@ a{color:var(--teal)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="../../workbench/wb.css?v=3">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"></noscript>
+<link rel="stylesheet" href="../../workbench/wb.css?v=4">
 </head>
 <body>
 <style>
-.top{position:sticky;top:0;z-index:5;background:rgba(247,245,238,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top{position:sticky;top:0;z-index:5;background:rgba(247,245,238,.97);border-bottom:1px solid var(--line)}
 .top .in{max-width:1040px;margin:0 auto;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px 24px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;font:600 15px var(--font-body);color:var(--ink);text-decoration:none}
 .logo{width:30px;height:30px;border-radius:8px;background:var(--panel);display:grid;place-items:center}
@@ -58,7 +59,7 @@ a{color:var(--teal)}
 <main>
 <style>
 :root{--mpu:#12807f;--base:#c9731a;--arm:#6a4fb3}
-.board{height:130px;width:150px;display:grid;place-items:center;perspective:520px;flex:none}.armrow{display:flex;gap:14px;align-items:center;margin-top:12px}.armrow>div:last-child{flex:1;min-width:0}
+.board{height:130px;width:150px;display:grid;place-items:center;perspective:520px;flex:none}.armrow{display:flex;gap:14px;align-items:center;margin-top:12px}@media (max-width:520px){.armrow{flex-direction:column;align-items:stretch}.board{margin:0 auto}}.armrow>div:last-child{flex:1;min-width:0}
 .pcb{width:130px;height:86px;border-radius:8px;background:linear-gradient(135deg,var(--mpu),#0b4f50);border:2px solid var(--ink);position:relative;transform-style:preserve-3d;transition:transform .08s linear}
 .pcb::after{content:"MPU6050";position:absolute;left:10px;top:8px;font:500 11px var(--font-mono);color:#fff;opacity:.9}
 .pcb i{position:absolute;right:12px;bottom:12px;width:22px;height:22px;background:#111;border-radius:3px}
@@ -116,9 +117,9 @@ a{color:var(--teal)}
       <span class="seg" id="mode" role="group" aria-label="Playback mode"><button data-v="follow" aria-pressed="true">Follow the code</button><button data-v="live" aria-pressed="false">Run live</button></span>
       <span class="clock" id="clock">t = 0 ms</span>
     </div>
-    <div class="btns" style="margin-top:8px"><label style="font-size:13px;color:var(--mute)">Code speed <select id="lineSpeed" class="wsel"><option value="1000">slow</option><option value="450" selected>normal</option><option value="150">fast</option></select></label>
+    <div class="btns" style="margin-top:8px"><label style="font-size:13px;color:var(--mute)">Code speed <select id="lineSpeed" class="wsel"><option value="900">slow</option><option value="250" selected>normal</option><option value="90">fast</option></select></label>
       <label style="font-size:13px;color:var(--mute)">Time speed <select id="speed" class="wsel"><option value="0.25">0.25x</option><option value="1" selected>1x</option><option value="4">4x</option><option value="16">16x</option></select></label></div>
-    <p class="note" style="margin-top:12px"><b>Follow the code</b> pauses the clock whenever a task runs and plays it one line at a time. <b>Run live</b> lets time flow, which is faster but harder to read. Use <b>Step one line</b> to go at your own pace.</p>
+    <p class="note" style="margin-top:12px"><b>Run live</b> lets time flow. <b>Follow the code</b> pauses the clock when the sensor or a motor has something new to do and plays it one line at a time. Routine passes, where nothing changed, run at normal speed. Auto wave and Fast shake switch to Run live. Use <b>Step one line</b> to go at your own pace.</p>
   </section>
   </aside><div class="mainc">
 
@@ -202,14 +203,14 @@ a{color:var(--teal)}
 </main>
 <style>footer{max-width:1040px;margin:0 auto;padding:34px 20px 52px;color:var(--mute);font-size:14px}</style>
 <footer>&copy; 2026 Pradyumna Gudluru. Opinions and projects are my own.</footer>
-<script src="../../workbench/wb.js?v=3"></script>
+<script src="../../workbench/wb.js?v=4"></script>
 <script>
 
 const G=8192,QCAP=128,f=Math.fround,$=WB.$;
 const COST={mpu:0.9,motor:0.06,idle:0.02};
 const P={roll:0,pitch:0,noise:0};
 let S,U,R;
-const feed=new WB.Feed($('feed'),50);
+const feed=new WB.Feed($('feed'),50),con=new WB.Log($('con'),200);
 const codes={
  m:new WB.Code($('cM'),{title:'MPU6050 task',file:'priority 2 \u00b7 reads the sensor',lines:[['loop','loop forever:',''],['take','  wait for the MPU semaphore','woken by a 25 ms timer'],['print','  print "MPU6050 Task Start"',''],['read','  read 6 bytes over I2C','accelerometer x, y, z'],['scale','  x, y, z = counts / 8192','counts to g'],['pitch','  pitch = atan2(x, sqrt(y*y + z*z))','degrees'],['roll','  roll  = atan2(y, sqrt(x*x + z*z))',''],['qb','  if roll moved more than 5 deg:\n      queue it for the base motor',''],['qa','  if pitch moved more than 5 deg:\n      queue it for the arm motor',''],['prev','  remember pitch and roll','']]}),
  b:new WB.Code($('cB'),{title:'Base motor task',file:'priority 1 \u00b7 steers the base',lines:[['loop','loop forever:',''],['take','  wait for the base semaphore','woken by a 50 ms timer'],['print','  print "Base Motor Task Start"',''],['recv','  if a sample is in the base queue:','take one'],['calc','    ticks = roll * 500 / 180 + 375','375 ticks = 1.5 ms'],['pwm','    set PWM pulse width = ticks','pin PF1'],['pr','    print the angle that was set','']]}),
@@ -218,13 +219,13 @@ const codes={
 function gauss(){let u=0,v=0;while(!u)u=Math.random();v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
 function newU(){return {raw:[0,0,8192],pitch:0,roll:0,pwmB:375,pwmA:207,prevB:375,prevA:207,armPitch:0,snap:{qb:0,qa:0,sem:{m:1,b:1,a:1},miss:{m:0,b:0,a:0}}};}
 function reset(){
-  S={t:0,ctr:0,sem:{m:1,b:1,a:1},miss:{m:0,b:0,a:0},qb:[],qa:[],pwmB:375,pwmA:207,prevP:0,prevR:0,pend:[],segs:[],rels:[]};
-  U=newU();SV.b=90;SV.a=29.5;TR.length=0;feed.clear();$('con').textContent='';Object.values(codes).forEach(c=>{c.begin();c.status('waiting','');});
+  S={t:0,ctr:0,sem:{m:1,b:1,a:1},miss:{m:0,b:0,a:0},qb:[],qa:[],pwmB:375,pwmA:207,prevP:0,prevR:0,fresh:true,seen:{},pend:[],segs:[],rels:[]};
+  U=newU();SV.b=90;SV.a=29.5;TR.length=0;feed.clear();con.clear();Object.values(codes).forEach(c=>{c.begin();c.status('waiting','');});
   conLine('s','Final Project');conLine('s','Sys Clock Speed: 16000000 Hz');
   runReady(0);
-  const first=R.Q.splice(0);first.forEach(it=>{it.quiet=true;onItem(it);R.now=Math.max(R.now,it.t);});
+  const first=R.Q.splice(0);first.forEach(it=>{onItem(it,'quiet');R.now=Math.max(R.now,it.t);});S.seen={};
 }
-function conLine(c,m){const d=document.createElement('div');d.className=c;d.textContent=m;const con=$('con');con.appendChild(d);while(con.childNodes.length>200)con.removeChild(con.firstChild);con.scrollTop=con.scrollHeight;}
+const conLine=(c,m)=>con.line(c,m);
 function sensor(){
   const r=P.roll*Math.PI/180,p=P.pitch*Math.PI/180;let x=Math.sin(p),y=Math.sin(r);const m=x*x+y*y;
   if(m>1){const k=Math.sqrt(m);x/=k;y/=k;}const z=Math.sqrt(Math.max(0,1-x*x-y*y));
@@ -238,8 +239,9 @@ const duty=(deg,mid)=>Math.trunc(f(f(f(deg*500)/180)+mid));
 const snap=()=>({qb:S.qb.length,qa:S.qa.length,sem:{m:S.sem.m,b:S.sem.b,a:S.sem.a},miss:{m:S.miss.m,b:S.miss.b,a:S.miss.a}});
 const ms2=x=>(x/250).toFixed(2);
 function runReady(t){
-  let off=0;
-  const E=(task,key,d,o)=>{R.push(Object.assign({t:t+off,task,key},o||{}));off+=d;};
+  let off=0,skim=false;
+  /* skim: a routine pass where nothing changed. Follow mode plays these at clock speed. */
+  const E=(task,key,d,o)=>{R.push(Object.assign({t:t+off,task,key,skim},o||{}));off+=d;};
   const drain=()=>{while(S.pend.length){const q=S.pend[0];const arr=q.k==='b'?S.qb:S.qa;if(arr.length>=QCAP)break;arr.push(q.d);S.pend.shift();}};
   /* MPU6050 task, priority 2 */
   if(S.pend.length){
@@ -247,14 +249,15 @@ function runReady(t){
   } else if(S.sem.m){
     S.sem.m=0;const s0=t+off;
     const c=sensor(),a=angles(c);
+    const dR=a.roll-S.prevR,dP=a.pitch-S.prevP;
+    const sendB=(a.roll>S.prevR+5||a.roll<S.prevR-5),sendA=(a.pitch>S.prevP+5||a.pitch<S.prevP-5);
+    skim=!(sendB||sendA||S.fresh||!S.seen.m);S.fresh=false;S.seen.m=1;
     E('m','take',0.05,{begin:1,kind:'m',snap:snap(),say:'<b>MPU task wakes up.</b> Its 25 ms timer released the semaphore.'});
     E('m','print',0.05,{logs:[['m','MPU6050 Task Start: '+S.ctr+' ms.']]});
     E('m','read',COST.mpu,{kind:'m',fn:()=>{U.raw=c;},say:'Reads the sensor over I2C: x = '+c[0]+', y = '+c[1]+', z = '+c[2]+' counts.'});
     E('m','scale',0.02,{kind:'m',say:'Divides by 8192 counts per g: x = '+(c[0]/G).toFixed(2)+' g, y = '+(c[1]/G).toFixed(2)+' g, z = '+(c[2]/G).toFixed(2)+' g.'});
     E('m','pitch',0.03,{kind:'m',fn:()=>{U.pitch=a.pitch;},say:'Pitch works out to <b>'+a.pitch.toFixed(1)+'&deg;</b>.'});
     E('m','roll',0.03,{kind:'m',fn:()=>{U.roll=a.roll;},say:'Roll works out to <b>'+a.roll.toFixed(1)+'&deg;</b>.'});
-    const dR=a.roll-S.prevR,dP=a.pitch-S.prevP;
-    const sendB=(a.roll>S.prevR+5||a.roll<S.prevR-5),sendA=(a.pitch>S.prevP+5||a.pitch<S.prevP-5);
     if(sendB)S.pend.push({k:'b',d:{pitch:a.pitch,roll:a.roll}});
     if(sendA)S.pend.push({k:'a',d:{pitch:a.pitch,roll:a.roll}});
     S.prevP=a.pitch;S.prevR=a.roll;drain();
@@ -265,13 +268,13 @@ function runReady(t){
   }
   /* Base motor task, priority 1 */
   if(S.sem.b){
-    S.sem.b=0;const s0=t+off;
+    S.sem.b=0;const s0=t+off;skim=!S.qb.length&&!!S.seen.b;S.seen.b=1;
     E('b','take',0.01,{begin:1,kind:'b',snap:snap(),say:'<b>Base motor task wakes up.</b> Its 50 ms timer fired.'});
     E('b','print',0.03,{logs:[['b','Base Motor Task Start: '+S.ctr+' ms.']]});
     if(S.qb.length){
       const d=S.qb.shift(),ticks=duty(d.roll,375),old=S.pwmB;S.pwmB=ticks;
       E('b','recv',0.01,{kind:'b',snap:snap(),say:'Takes a sample from its queue: roll <b>'+d.roll.toFixed(1)+'&deg;</b>. '+S.qb.length+' more waiting.'});
-      E('b','calc',0.01,{kind:'b',say:'ticks = '+Math.trunc(d.roll)+' &times; 500 &divide; 180 + 375 = <b>'+ticks+'</b>.'});
+      E('b','calc',0.01,{kind:'b',say:'ticks = '+d.roll.toFixed(1)+' &times; 500 &divide; 180 + 375 = <b>'+ticks+'</b> (whole ticks).'});
       E('b','pwm',COST.motor,{kind:'b',fn:()=>{U.prevB=old;U.pwmB=ticks;},say:'Writes '+ticks+' to the timer. At 250 kHz that is a <b>'+ms2(ticks)+' ms</b> pulse, repeated every 20 ms by hardware. The base servo now moves to '+((ticks-125)*180/500).toFixed(0)+'&deg;.'});
       E('b','pr',0.02,{end:1,logs:[['b','Base Motor Set Angle: ~'+Math.round(COST.motor*1000)+' us (modeled).'],['b','Roll: '+Math.trunc(d.roll)+' degrees.']]});
     }else E('b','recv',COST.idle,{end:1,kind:'b',snap:snap(),say:'Base queue is empty, so there is nothing to do. The pin keeps repeating the last pulse width.'});
@@ -279,7 +282,7 @@ function runReady(t){
   }
   /* Arm motor task, priority 1 */
   if(S.sem.a){
-    S.sem.a=0;const s0=t+off,o0=off;
+    S.sem.a=0;const s0=t+off,o0=off;skim=!S.qa.length&&!!S.seen.a;S.seen.a=1;
     E('a','take',0.01,{begin:1,kind:'a',snap:snap(),say:'<b>Arm motor task wakes up.</b> Its 50 ms timer fired.'});
     E('a','print',0.03,{logs:[['a','Arm Motor Task Start: '+S.ctr+' ms.']]});
     if(S.qa.length){
@@ -287,7 +290,7 @@ function runReady(t){
       const ticks=duty(p,207),old=S.pwmA;S.pwmA=ticks;
       E('a','recv',0.01,{kind:'a',snap:snap(),say:'Takes a sample from its queue: pitch <b>'+d.pitch.toFixed(1)+'&deg;</b>. '+S.qa.length+' more waiting.'});
       E('a','clamp',0.01,{kind:'a',fn:()=>{U.armPitch=p;},say:cl?'<b>Clamped.</b> '+d.pitch.toFixed(1)+'&deg; is outside &plusmn;30&deg;, so the code uses '+p+'&deg; to protect the mechanism.':'Within the &plusmn;30&deg; limit, so no change.'});
-      E('a','calc',0.01,{kind:'a',say:'ticks = '+Math.trunc(p)+' &times; 500 &divide; 180 + 207 = <b>'+ticks+'</b>.'});
+      E('a','calc',0.01,{kind:'a',say:'ticks = '+p.toFixed(1)+' &times; 500 &divide; 180 + 207 = <b>'+ticks+'</b> (whole ticks).'});
       E('a','pwm',COST.motor,{kind:'a',fn:()=>{U.prevA=old;U.pwmA=ticks;},say:'Writes '+ticks+' to the timer: a <b>'+ms2(ticks)+' ms</b> pulse every 20 ms. The arm servo moves to '+((ticks-125)*180/500).toFixed(0)+'&deg;.'});
       E('a','pr',0.02,{end:1,logs:[['a','Arm Motor Set Angle: ~'+Math.round(COST.motor*1000)+' us (modeled).'],['a','Pitch: '+Math.trunc(p)+' degrees.']]});
     }else E('a','recv',COST.idle,{end:1,kind:'a',snap:snap(),say:'Arm queue is empty. The pin keeps repeating the last pulse width.'});
@@ -302,17 +305,7 @@ function step(){
   drive(1);runReady(t);
   const lo=t-900;while(S.segs.length&&S.segs[0].s<lo)S.segs.shift();while(S.rels.length&&S.rels[0].t<lo)S.rels.shift();
 }
-function onItem(it){
-  if(it.quiet){if(it.fn)it.fn();if(it.snap)U.snap=it.snap;return;}
-  const cv=codes[it.task];
-  if(it.begin){cv.begin();cv.status('running','run');}
-  cv.mark(it.key);
-  if(it.fn)it.fn();
-  if(it.snap)U.snap=it.snap;
-  if(it.say)feed.say(it.kind||it.task,it.say,'t = '+it.t.toFixed(2)+' ms');
-  if(it.logs)it.logs.forEach(l=>conLine(l[0],l[1]));
-  if(it.end)cv.idle();
-}
+const onItem=WB.player({codes,feed,stamp:t=>'t = '+t.toFixed(2)+' ms',also:(it,how)=>{if(it.snap)U.snap=it.snap;if(it.logs&&how!=='quiet')it.logs.forEach(l=>con.line(l[0],l[1]));}});
 /* Inputs */
 let waveOn=false,shakeOn=false,phase=0;
 function drive(simMs){
@@ -323,10 +316,15 @@ function drive(simMs){
   syncSliders();
 }
 function syncSliders(){if(+$('roll').value!==P.roll||+$('pitch').value!==P.pitch){$('roll').value=P.roll;$('pitch').value=P.pitch;$('rollV').textContent=P.roll+'\u00b0';$('pitchV').textContent=P.pitch+'\u00b0';}}
-WB.slider('roll',v=>v+'\u00b0',v=>{P.roll=v;});WB.slider('pitch',v=>v+'\u00b0',v=>{P.pitch=v;});WB.slider('noise',v=>v+' counts',v=>{P.noise=v;});
-document.querySelectorAll('[data-pre]').forEach(b=>b.addEventListener('click',()=>{const [r,p]=b.dataset.pre.split(',').map(Number);P.roll=r;P.pitch=p;waveOn=shakeOn=false;$('wave').setAttribute('aria-pressed',false);$('shake').setAttribute('aria-pressed',false);$('roll').value=r;$('pitch').value=p;$('rollV').textContent=r+'\u00b0';$('pitchV').textContent=p+'\u00b0';}));
-WB.toggle('wave',on=>{waveOn=on;if(on){shakeOn=false;$('shake').setAttribute('aria-pressed',false);}});
-WB.toggle('shake',on=>{shakeOn=on;if(on){waveOn=false;$('wave').setAttribute('aria-pressed',false);}});
+/* An input changed: narrate the next sensor read, and drop any half-played pass about the old value. */
+const input=()=>{S.fresh=true;R.interrupt();};
+const autoOff=()=>{waveOn=shakeOn=false;$('wave').setAttribute('aria-pressed',false);$('shake').setAttribute('aria-pressed',false);};
+/* The automatic moves change the sensor on every read, so they need the clock to run. */
+const goLive=()=>{if(R.follow)document.querySelector('#mode [data-v=live]').click();};
+WB.slider('roll',v=>v+'\u00b0',v=>{autoOff();P.roll=v;input();});WB.slider('pitch',v=>v+'\u00b0',v=>{autoOff();P.pitch=v;input();});WB.slider('noise',v=>v+' counts',v=>{P.noise=v;input();});
+document.querySelectorAll('[data-pre]').forEach(b=>b.addEventListener('click',()=>{const [r,p]=b.dataset.pre.split(',').map(Number);autoOff();P.roll=r;P.pitch=p;input();$('roll').value=r;$('pitch').value=p;$('rollV').textContent=r+'\u00b0';$('pitchV').textContent=p+'\u00b0';}));
+WB.toggle('wave',on=>{waveOn=on;if(on){goLive();shakeOn=false;$('shake').setAttribute('aria-pressed',false);}});
+WB.toggle('shake',on=>{shakeOn=on;if(on){goLive();waveOn=false;$('wave').setAttribute('aria-pressed',false);}});
 /* PWM drawing */
 let chan='b';
 WB.setSeg('chan',v=>{chan=v;$('manual').style.display=v==='x'?'grid':'none';});
@@ -383,7 +381,7 @@ function drawZoom(){
   const th=Math.PI-ang*Math.PI/180;x.strokeStyle=col;x.lineWidth=4;x.lineCap='round';x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+r*0.92*Math.cos(th),cy-r*0.92*Math.sin(th));x.stroke();x.lineCap='butt';
   x.fillStyle='#17211e';x.beginPath();x.arc(cx,cy,5,0,2*Math.PI);x.fill();
   x.font='600 13px IBM Plex Mono, monospace';x.fillText(ang.toFixed(0)+'\u00b0',cx,cy+34);x.textAlign='left';
-  $('pwmRead').innerHTML='<b>'+label+':</b> '+ticks+' ticks &divide; 250,000 per second = <b>'+ms.toFixed(2)+' ms</b> pulse, every 20 ms. The servo reads '+ms.toFixed(2)+' ms as <b>'+ang.toFixed(0)+'&deg;</b> on its 0&deg;&ndash;180&deg; scale.';
+  WB.html('pwmRead','<b>'+label+':</b> '+ticks+' ticks &divide; 250,000 per second = <b>'+ms.toFixed(2)+' ms</b> pulse, every 20 ms. The servo reads '+ms.toFixed(2)+' ms as <b>'+ang.toFixed(0)+'&deg;</b> on its 0&deg;&ndash;180&deg; scale.');
 }
 
 const SV={b:90,a:29.5};let lastPerf=performance.now();
@@ -392,7 +390,7 @@ function slew(){const n=performance.now(),dt=Math.min(100,n-lastPerf);lastPerf=n
 const CAMT=-0.9,CAMP=0.42;const TR=[];
 function drawArm(tb,ta){
   const [x,w,h]=WB.fit($('arm'));x.clearRect(0,0,w,h);
-  const s=Math.min(w/37,(h-28)/26.5),cx=w/2,cy=h-14-5.9*s;
+  const s=Math.min(w/47,(h-28)/26.5),cx=w/2,cy=h-14-5.9*s;
   const cT=Math.cos(CAMT),sT=Math.sin(CAMT),cP=Math.cos(CAMP),sP=Math.sin(CAMP);
   const scr=(X,Y,Z)=>{const xr=X*cT-Y*sT,yr=X*sT+Y*cT;return [cx+xr*s,cy-(Z*cP+yr*sP)*s,yr];};
   const wp=(psi,u,v,z)=>scr(u*Math.cos(psi)-v*Math.sin(psi),u*Math.sin(psi)+v*Math.cos(psi),z);
@@ -446,13 +444,13 @@ function drawArm(tb,ta){
   });
   /* shoulder servo housing */
   const sv=wp(psi,0,0,ZS),bw=s*3.2,bh=s*2.6;
-  x.fillStyle='#222e2b';x.strokeStyle=ink;x.lineWidth=1.4;x.beginPath();x.roundRect(sv[0]-bw/2,sv[1]-bh/2,bw,bh,5);x.fill();x.stroke();
+  x.fillStyle='#222e2b';x.strokeStyle=ink;x.lineWidth=1.4;x.beginPath();WB.roundRect(x,sv[0]-bw/2,sv[1]-bh/2,bw,bh,5);x.fill();x.stroke();
   x.fillStyle=moving?amber:teal;x.beginPath();x.arc(sv[0],sv[1],s*0.75,0,6.3);x.fill();x.strokeStyle='#fff';x.lineWidth=1.4;x.stroke();
   /* joints */
   [[G.E1u,G.E1z],[G.E1u+du,G.E1z+dz],[du,ZS+dz]].forEach(([u,z])=>{const p=wp(psi,u,0,z);x.fillStyle='#222e2b';x.strokeStyle='#dfe6e8';x.lineWidth=1.6;x.beginPath();x.arc(p[0],p[1],s*0.5,0,6.3);x.fill();x.stroke();});
   /* wrist and gripper */
   const tip=wp(psi,G.E2u,0,G.E1z);
-  x.fillStyle='#222e2b';x.strokeStyle=ink;x.lineWidth=1.4;x.beginPath();x.roundRect(tip[0]-s*0.9,tip[1]-s*0.9,s*1.8,s*1.7,4);x.fill();x.stroke();
+  x.fillStyle='#222e2b';x.strokeStyle=ink;x.lineWidth=1.4;x.beginPath();WB.roundRect(x,tip[0]-s*0.9,tip[1]-s*0.9,s*1.8,s*1.7,4);x.fill();x.stroke();
   const g1=wp(psi,G.E2u+0.9,-1.6,G.tipz),g2=wp(psi,G.E2u+0.9,1.6,G.tipz);
   [g1,g2].forEach(g=>{bar(tip,g,Math.max(4,lw*0.42),'#3a4a45');x.fillStyle=amber;x.beginPath();x.arc(g[0],g[1],Math.max(3,lw*0.3),0,6.3);x.fill();});
   if(moving){const r=8+((performance.now()/60)%10);x.strokeStyle='rgba(15,122,120,'+(0.5-0.04*(r-8)).toFixed(2)+')';x.lineWidth=2;x.beginPath();x.arc(tip[0],tip[1]+s*1.2,r,0,6.3);x.stroke();}
@@ -469,7 +467,7 @@ function drawArm(tb,ta){
   x.fillText('BASE  '+SV.b.toFixed(0).padStart(3,' ')+'\u00b0  pulse '+ms2(U.pwmB)+' ms',w-10,36);
   x.fillText('ARM   '+SV.a.toFixed(0).padStart(3,' ')+'\u00b0  pulse '+ms2(U.pwmA)+' ms',w-10,52);
   x.textAlign='left';
-  $('capArm2').innerHTML='Base: servo at <b>'+SV.b.toFixed(0)+'&deg;</b>, told <b>'+tb.toFixed(0)+'&deg;</b> (90&deg; is centered). Shoulder: servo at <b>'+SV.a.toFixed(0)+'&deg;</b>, told <b>'+ta.toFixed(0)+'&deg;</b> (60&deg; of motion). The teal trail is the gripper&rsquo;s recent path.';
+  WB.html('capArm2','Base: servo at <b>'+SV.b.toFixed(0)+'&deg;</b>, told <b>'+tb.toFixed(0)+'&deg;</b> (90&deg; is centered). Shoulder: servo at <b>'+SV.a.toFixed(0)+'&deg;</b>, told <b>'+ta.toFixed(0)+'&deg;</b> (60&deg; of motion). The teal trail is the gripper&rsquo;s recent path.');
 }
 function drawTL(now){
   const [x,w,h]=WB.fit($('tl'));x.clearRect(0,0,w,h);
@@ -482,25 +480,29 @@ function drawTL(now){
   x.fillStyle='#5b6962';x.textBaseline='alphabetic';
   for(let t=Math.ceil(t0/100)*100;t<=t1;t+=100){x.fillText(t+' ms',X(t)-14,h-4);x.strokeStyle='#e1ddd0';x.beginPath();x.moveTo(X(t),0);x.lineTo(X(t),h-16);x.stroke();}
 }
-function setSt(id,s){const e=$(id);e.textContent=s;e.className='st'+(s==='running'?' run':s==='blocked'?' blk':'');}
+function setSt(id,s){WB.text(id,s);WB.attr(id,'class','st'+(s==='running'?' run':s==='blocked'?' blk':''));}
 function render(now){
-  $('clock').textContent='t = '+now.toFixed(1)+' ms';
-  $('rawV').textContent=U.raw.join(', ');
-  $('calcV').textContent=U.pitch.toFixed(1)+'\u00b0 / '+U.roll.toFixed(1)+'\u00b0';
+  WB.text('clock','t = '+now.toFixed(1)+' ms');
+  WB.text('rawV',U.raw.join(', '));
+  WB.text('calcV',U.pitch.toFixed(1)+'\u00b0 / '+U.roll.toFixed(1)+'\u00b0');
   const bA=(U.pwmB-125)*180/500,aA=(U.pwmA-125)*180/500;
-  $('pwmB').textContent=U.pwmB+' ticks';$('pwmBs').textContent=ms2(U.pwmB)+' ms pulse \u00b7 '+bA.toFixed(1)+'\u00b0';
-  $('pwmA').textContent=U.pwmA+' ticks';$('pwmAs').textContent=ms2(U.pwmA)+' ms pulse \u00b7 '+aA.toFixed(1)+'\u00b0';
-  slew();drawArm(bA,aA);
-  $('pcb').style.transform='rotateX('+(-P.pitch*0.9)+'deg) rotateY('+(P.roll*0.9)+'deg)';
-  $('capBoard').textContent='roll '+P.roll.toFixed(0)+'\u00b0 pitch '+P.pitch.toFixed(0)+'\u00b0';
-  const n=U.snap;
-  $('infM').textContent='semaphore '+n.sem.m+' \u00b7 missed '+n.miss.m;$('infB').textContent='semaphore '+n.sem.b+' \u00b7 missed '+n.miss.b;$('infA').textContent='semaphore '+n.sem.a+' \u00b7 missed '+n.miss.a;
-  setSt('stM',codes.m.st.textContent==='running'?'running':'waiting');setSt('stB',codes.b.st.textContent==='running'?'running':(n.sem.b?'ready':'waiting'));setSt('stA',codes.a.st.textContent==='running'?'running':(n.sem.a?'ready':'waiting'));
-  $('qbBar').style.width=n.qb/QCAP*100+'%';$('qaBar').style.width=n.qa/QCAP*100+'%';$('qbTxt').textContent='queue '+n.qb+' / '+QCAP;$('qaTxt').textContent='queue '+n.qa+' / '+QCAP;
-  $('lag').innerHTML='Servo lag \u2248 '+Math.max(n.qb,n.qa)*50+' ms (queue depth \u00d7 50 ms). The tick counter reads '+S.ctr+' for '+S.t+' ms of real time ('+(S.t?(S.ctr/S.t).toFixed(3):'1.000')+'x).';
-  drawTL(now);drawPwm3();drawZoom();
+  WB.text('pwmB',U.pwmB+' ticks');WB.text('pwmBs',ms2(U.pwmB)+' ms pulse \u00b7 '+bA.toFixed(1)+'\u00b0');
+  WB.text('pwmA',U.pwmA+' ticks');WB.text('pwmAs',ms2(U.pwmA)+' ms pulse \u00b7 '+aA.toFixed(1)+'\u00b0');
+  WB.style('pcb','transform','rotateX('+(-P.pitch*0.9)+'deg) rotateY('+(P.roll*0.9)+'deg)');
+  WB.text('capBoard','roll '+P.roll.toFixed(0)+'\u00b0 pitch '+P.pitch.toFixed(0)+'\u00b0');
+  const n=U.snap,rm=codes.m.running(),rb=codes.b.running(),ra=codes.a.running();
+  WB.text('infM','semaphore '+n.sem.m+' \u00b7 missed '+n.miss.m);WB.text('infB','semaphore '+n.sem.b+' \u00b7 missed '+n.miss.b);WB.text('infA','semaphore '+n.sem.a+' \u00b7 missed '+n.miss.a);
+  setSt('stM',rm?'running':'waiting');setSt('stB',rb?'running':(n.sem.b?'ready':'waiting'));setSt('stA',ra?'running':(n.sem.a?'ready':'waiting'));
+  WB.style('qbBar','width',n.qb/QCAP*100+'%');WB.style('qaBar','width',n.qa/QCAP*100+'%');WB.text('qbTxt','queue '+n.qb+' / '+QCAP);WB.text('qaTxt','queue '+n.qa+' / '+QCAP);
+  WB.text('lag','Servo lag \u2248 '+Math.max(n.qb,n.qa)*50+' ms (queue depth \u00d7 50 ms). The tick counter reads '+S.ctr+' for '+S.t+' ms of real time ('+(S.t?(S.ctr/S.t).toFixed(3):'1.000')+'x).');
+  slew();
+  const moving=Math.abs(bA-SV.b)>1.2||Math.abs(aA-SV.a)>1.2;
+  WB.paint('arm',[SV.b.toFixed(2),SV.a.toFixed(2),bA,aA,R.paused,moving&&!R.paused?performance.now():0].join(),()=>drawArm(bA,aA));
+  WB.paint('tl',now.toFixed(0),()=>drawTL(now));
+  WB.paint('pwm3',[U.pwmB,U.prevB,U.pwmA,U.prevA].join(),drawPwm3);
+  WB.paint('pwmz',[chan,chan==='b'?U.pwmB:chan==='a'?U.pwmA:$('pw').value].join(),drawZoom);
 }
-R=new WB.Runner({reset,step,time:()=>S.t,onItem,render,speed:1,lineMs:450});
+R=new WB.Runner({reset,step,time:()=>S.t,onItem,render,speed:1,lineMs:250,codes});
 WB.bindRun(R,{reset:()=>{}});
 R.reset();R.start();
 document.querySelector('#mode button[data-v=live]').click();

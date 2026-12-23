@@ -23,12 +23,13 @@ a{color:var(--teal)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="../../workbench/wb.css?v=3">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"></noscript>
+<link rel="stylesheet" href="../../workbench/wb.css?v=4">
 </head>
 <body>
 <style>
-.top{position:sticky;top:0;z-index:5;background:rgba(247,245,238,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top{position:sticky;top:0;z-index:5;background:rgba(247,245,238,.97);border-bottom:1px solid var(--line)}
 .top .in{max-width:1040px;margin:0 auto;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px 24px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;font:600 15px var(--font-body);color:var(--ink);text-decoration:none}
 .logo{width:30px;height:30px;border-radius:8px;background:var(--panel);display:grid;place-items:center}
@@ -111,9 +112,9 @@ a{color:var(--teal)}
       <span class="seg" id="mode" role="group" aria-label="Playback mode"><button data-v="follow" aria-pressed="true">Follow the code</button><button data-v="live" aria-pressed="false">Run live</button></span>
       <span class="clock" id="clock">t = 0 ms</span>
     </div>
-    <div class="btns" style="margin-top:8px"><label style="font-size:13px;color:var(--mute)">Code speed <select id="lineSpeed" class="wsel"><option value="1000">slow</option><option value="450" selected>normal</option><option value="150">fast</option></select></label>
+    <div class="btns" style="margin-top:8px"><label style="font-size:13px;color:var(--mute)">Code speed <select id="lineSpeed" class="wsel"><option value="900">slow</option><option value="250" selected>normal</option><option value="90">fast</option></select></label>
       <label style="font-size:13px;color:var(--mute)">Time speed <select id="speed" class="wsel"><option value="0.25">0.25x</option><option value="1" selected>1x</option><option value="4">4x</option><option value="16">16x</option></select></label></div>
-    <p class="note" style="margin-top:12px"><b>Naming.</b> Swipe names follow the code: LEFT means the sensor&rsquo;s L diode sees the hand first, then R. In <b>Follow the code</b>, a swipe is queued and starts as soon as the current line finishes, then plays one line at a time.</p>
+    <p class="note" style="margin-top:12px"><b>Naming.</b> Swipe names follow the code: LEFT means the sensor&rsquo;s L diode sees the hand first, then R. In <b>Follow the code</b>, a swipe starts right away. The first batch of samples plays one line at a time, then each later batch shows just its result. Light checks run at normal speed unless the light changed.</p>
   </section>
   </aside><div class="mainc">
 
@@ -182,7 +183,7 @@ a{color:var(--teal)}
 </main>
 <style>footer{max-width:1040px;margin:0 auto;padding:34px 20px 52px;color:var(--mute);font-size:14px}</style>
 <footer>&copy; 2026 Pradyumna Gudluru. Opinions and projects are my own.</footer>
-<script src="../../workbench/wb.js?v=3"></script>
+<script src="../../workbench/wb.js?v=4"></script>
 <script>
 
 const $=WB.$,T=10,GPEN=40,GEX=30,STEP_MS=4,BATCH=30;
@@ -200,7 +201,7 @@ const MAXTOP=TEXT.length-4;
 function gauss(){let u=0,v=0;while(!u)u=Math.random();v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
 function newU(){return {amb:null,ambState:'',enabled:false,reading:false,cap:null,shown:0,batches:[],tot:{ud:0,lr:0},result:'none',live:[0,0,0,0],txT:-1e9,lcd:{top:0,light:'--',gest:'NONE'},ev:[]};}
 function reset(){
-  S={t:0,pending:[],busyUntil:0,enabled:false,ev:[]};U=newU();feed.clear();
+  S={t:0,lastAmb:null,pending:[],busyUntil:0,enabled:false,ev:[]};U=newU();feed.clear();
   Object.values(codes).forEach(c=>{c.begin();c.status('waiting','');});
   feed.say('ok','Simulator ready. Move the room light, then swipe.','t = 0 ms');
   ambient(0);
@@ -211,7 +212,9 @@ const dirName=(vx,vy)=>Math.abs(vx)>=Math.abs(vy)?(vx<0?'LEFT':'RIGHT'):(vy>0?'U
 /* Light task */
 function ambient(t0){
   const t=sched(t0);let off=0;const v=Math.max(0,Math.min(255,Math.round(P.amb+gauss()*P.noise)));
-  const E=(task,key,d,o)=>{R.push(Object.assign({t:t+off,task,key},o||{}));off+=d;};
+  /* Follow mode narrates a light check only when the room light setting or the decision changed. */
+  const skim=S.lastAmb===P.amb&&S.enabled===(v>50);S.lastAmb=P.amb;
+  const E=(task,key,d,o)=>{R.push(Object.assign({t:t+off,task,key,skim},o||{}));off+=d;};
   S.enabled=v>50;
   S.ev.push({row:'a',t:t,d:0});
   E('a','wake',0.05,{begin:1,kind:'m',fn:()=>{U.ambState='POWERUP';},say:'<b>Light task wakes up.</b> The 1 s timer underflowed.'});
@@ -223,8 +226,8 @@ function ambient(t0){
   E('a','gate',0.02,{end:1,kind:'m',fn:()=>{U.enabled=v>50;},say:v>50?'<b>'+v+' is above 50</b>, so the gesture sensor is enabled.':'<b>'+v+' is 50 or below</b>, so the gesture sensor is disabled. Swipes will not be seen.'});
   /* client sees Light */
   const tc=t+off+2;
-  R.push({t:tc,task:'c',key:'ind',begin:1,kind:'a',say:'Client receives <b>Light = '+v+'</b>.'});
-  R.push({t:tc+0.1,task:'c',key:'lcd',end:1,kind:'a',fn:()=>{U.lcd.light=v;},say:'Redraws the LCD header.'});
+  R.push({t:tc,task:'c',key:'ind',skim,begin:1,kind:'a',say:'Client receives <b>Light = '+v+'</b>.'});
+  R.push({t:tc+0.1,task:'c',key:'lcd',skim,end:1,kind:'a',fn:()=>{U.lcd.light=v;},say:'Redraws the LCD header.'});
 }
 /* sample synthesis for a swipe */
 function synth(vx,vy,dur,amp,noise){
@@ -237,7 +240,8 @@ function synth(vx,vy,dur,amp,noise){
   }
   return out;
 }
-const ratio=(a,b)=>Math.trunc(((a-b)*100)/(a+b));
+/* C integer division. With no light on either diode, treat the pair as balanced instead of dividing by zero. */
+const ratio=(a,b)=>a+b===0?0:Math.trunc(((a-b)*100)/(a+b));
 const usable=s=>(s.U>T&&s.D>T)||(s.L>T&&s.R>T);
 function procBatch(b,st){
   if(b.length<=4)return {skip:'few'};
@@ -258,6 +262,7 @@ function decode(st){
   if(u===-1&&l===-1)return au>al?'UP':'LEFT';if(u===1&&l===1)return au>al?'DOWN':'RIGHT';
   return 'NONE';
 }
+let capId=0;
 const sgn=v=>(v>0?'+':'')+v;
 function gesture(t0,p){
   const t=sched(t0);
@@ -270,20 +275,21 @@ function gesture(t0,p){
   let on=false,cap=[];
   for(const s of all){const m=Math.max(s.U,s.D,s.L,s.R);if(!on&&m>GPEN)on=true;if(on){if(m<GEX)break;cap.push(s);}}
   if(cap.length<1){
-    R.push({t,task:'g',key:'isr',begin:1,end:1,kind:'b',fn:()=>{U.cap={all,cap:[],amp,batches:0};U.shown=1e9;U.batches=[];U.tot={ud:0,lr:0};U.result='none';},say:'Hand too far: the strongest signal peaked at <b>'+Math.max(...all.map(s=>Math.max(s.U,s.D,s.L,s.R)))+'</b>, below the start level of 40. The gesture engine never started.'});
+    R.push({t,task:'g',key:'isr',begin:1,end:1,kind:'b',fn:()=>{U.cap={id:++capId,all,cap:[],amp,batches:0};U.shown=1e9;U.batches=[];U.tot={ud:0,lr:0};U.result='none';},say:'Hand too far: the strongest signal peaked at <b>'+Math.max(...all.map(s=>Math.max(s.U,s.D,s.L,s.R)))+'</b>, below the start level of 40. The gesture engine never started.'});
     S.busyUntil=t+100;return;
   }
-  const r0=cap[0].r,rEnd=cap[cap.length-1].r+STEP_MS,nb=Math.max(1,Math.ceil((rEnd-r0)/BATCH));
+  /* count batches from the last sample, so there is never an empty one at the end */
+  const r0=cap[0].r,nb=Math.floor((cap[cap.length-1].r-r0)/BATCH)+1;
   cap.forEach(s=>s.k=Math.min(nb-1,Math.floor((s.r-r0)/BATCH)));
   const st={ud:0,lr:0,udc:0,lrc:0,near:0,far:0};
   const bt=t+r0;
   S.ev.push({row:'g',t:bt,d:BATCH*(nb+1)});
-  R.push({t:bt,task:'g',key:'isr',begin:1,kind:'b',fn:()=>{U.cap={all,cap,amp,nb,r0,t0:t};U.shown=0;U.batches=[];U.tot={ud:0,lr:0};U.result='none';U.reading=true;},say:'<b>Hand detected.</b> Strongest signal is '+Math.max(...cap.map(s=>Math.max(s.U,s.D,s.L,s.R)))+', above the start level of 40. The gesture sensor interrupts the processor.'});
+  R.push({t:bt,task:'g',key:'isr',begin:1,kind:'b',fn:()=>{U.cap={id:++capId,all,cap,amp,nb,r0,t0:t};U.shown=0;U.batches=[];U.tot={ud:0,lr:0};U.result='none';U.reading=true;},say:'<b>Hand detected.</b> Strongest signal is '+Math.max(...cap.map(s=>Math.max(s.U,s.D,s.L,s.R)))+', above the start level of 40. The gesture sensor interrupts the processor.'});
   for(let k=0;k<nb;k++){
-    const T0=bt+BATCH*k,T1=bt+BATCH*(k+1),b=cap.filter(s=>s.k===k),res=procBatch(b,st);
-    R.push({t:T0+0.01,task:'g',key:'wait',kind:'b',say:'Batch '+(k+1)+': waits 30 ms while the sensor fills its FIFO.'});
-    R.push({t:T1,task:'g',key:'lvl',kind:'b',say:'FIFO holds <b>'+b.length+'</b> samples.'});
-    R.push({t:T1+0.2,task:'g',key:'read',kind:'b',fn:()=>{U.shown=k+1;U.live=[b[b.length-1].U,b[b.length-1].D,b[b.length-1].L,b[b.length-1].R];},say:'Reads '+b.length+' &times; 4 bytes: U, D, L, R for each sample.'});
+    const T0=bt+BATCH*k,T1=bt+BATCH*(k+1),b=cap.filter(s=>s.k===k),res=procBatch(b,st),skim=k>0; /* follow mode: first batch in full, then only the result of each */
+    R.push({t:T0+0.01,task:'g',key:'wait',skim,kind:'b',say:'Batch '+(k+1)+': waits 30 ms while the sensor fills its FIFO.'});
+    R.push({t:T1,task:'g',key:'lvl',skim,kind:'b',say:'FIFO holds <b>'+b.length+'</b> samples.'});
+    R.push({t:T1+0.2,task:'g',key:'read',skim,kind:'b',fn:()=>{U.shown=k+1;U.live=[b[b.length-1].U,b[b.length-1].D,b[b.length-1].L,b[b.length-1].R];},say:'Reads '+b.length+' &times; 4 bytes: U, D, L, R for each sample.'});
     let say,fn;
     if(res.skip==='few'){say='Only '+b.length+' samples. The code needs more than 4 per batch, so <b>skips</b> this one.';fn=()=>{U.batches.push({k,n:b.length,skip:'too few samples'});};}
     else if(res.skip==='none'){say='No sample in this batch has both of a pair above 10, so there is nothing usable. Skipped.';fn=()=>{U.batches.push({k,n:b.length,skip:'nothing above 10'});};}
@@ -293,10 +299,10 @@ function gesture(t0,p){
       fn=()=>{U.batches.push(Object.assign({k,n:b.length},res));U.tot=snapTot;};
     }
     R.push({t:T1+0.4,task:'g',key:'proc',kind:'b',fn,say});
-    R.push({t:T1+0.6,task:'g',key:'more',kind:'b',say:k<nb-1?'More data may be coming, so loops again.':'Loops once more to check whether the FIFO still has valid data.'});
+    R.push({t:T1+0.6,task:'g',key:'more',skim,kind:'b',say:k<nb-1?'More data may be coming, so loops again.':'Loops once more to check whether the FIFO still has valid data.'});
   }
   const Te=bt+BATCH*(nb+1),dir=decode(st);
-  R.push({t:Te-BATCH+0.01,task:'g',key:'wait',kind:'b',say:'Waits another 30 ms.'});
+  R.push({t:Te-BATCH+0.01,task:'g',key:'wait',skim:true,kind:'b',say:'Waits another 30 ms.'});
   R.push({t:Te,task:'g',key:'lvl',kind:'b',fn:()=>{U.reading=false;},say:'FIFO is empty, so the hand has left. Time to decide.'});
   R.push({t:Te+0.2,task:'g',key:'decode',kind:'b',fn:()=>{U.result=dir;},say:dir==='NONE'?'Totals are L/R '+sgn(st.lr)+' and U/D '+sgn(st.ud)+', neither past &plusmn;50. <b>No gesture</b> recognized.':'Totals are L/R <b>'+sgn(st.lr)+'</b> and U/D <b>'+sgn(st.ud)+'</b>. The code decides: <b>'+dir+'</b>.'});
   if(dir!=='NONE'){
@@ -316,21 +322,13 @@ function step(){
   if(S.pending.length&&t>=S.busyUntil){gesture(t,S.pending.shift());}
   const lo=t-3600;S.ev=S.ev.filter(e=>e.t>=lo-200);
 }
-function onItem(it){
-  if(it.quiet){if(it.fn)it.fn();return;}
-  const cv=codes[it.task];
-  if(it.begin){cv.begin();cv.status('running','run');}
-  cv.mark(it.key);
-  if(it.fn)it.fn();
-  if(it.say)feed.say(it.kind||it.task,it.say,'t = '+it.t.toFixed(1)+' ms');
-  if(it.end)cv.idle();
-}
+const onItem=WB.player({codes,feed,stamp:t=>'t = '+t.toFixed(1)+' ms'});
 /* Inputs */
-WB.slider('amb',v=>String(v)+(v>50?' (above 50)':' (50 or below)'),v=>{P.amb=v;});
+WB.slider('amb',v=>String(v)+(v>50?' (above 50)':' (50 or below)'),v=>{P.amb=v;R.interrupt();});
 WB.slider('dist',v=>v+' cm',v=>{P.dist=v;});
 WB.slider('dur',v=>v+' ms',v=>{P.dur=v;});
 WB.slider('noise',v=>v+' counts',v=>{P.noise=v;});
-function swipe(vx,vy){S.pending.push({vx,vy,dur:P.dur,dist:P.dist});$('step').classList.add('pri');}
+function swipe(vx,vy){S.pending.push({vx,vy,dur:P.dur,dist:P.dist});R.interrupt();}
 document.querySelectorAll('[data-sw]').forEach(b=>b.addEventListener('click',()=>{const [x,y]=b.dataset.sw.split(',').map(Number);swipe(x,y);}));
 (function(){const pad=$('pad');let s=null;
   pad.addEventListener('pointerdown',e=>{s={x:e.clientX,y:e.clientY};pad.setPointerCapture(e.pointerId);});
@@ -387,21 +385,23 @@ function drawTL(now){
   x.fillStyle='#5b6962';x.textBaseline='alphabetic';x.textAlign='center';
   for(let t=Math.ceil(t0/500)*500;t<=t1;t+=500){x.fillText((t/1000).toFixed(1)+' s',X(t),h-4);x.strokeStyle='#e1ddd0';x.beginPath();x.moveTo(X(t),0);x.lineTo(X(t),h-16);x.stroke();}
 }
-const tg=(id,on)=>{const e=$(id);e.classList.toggle('hl',!!on);};
+const tg=(id,on)=>WB.cls(id,'hl',on);
 function render(now){
-  $('clock').textContent='t = '+now.toFixed(1)+' ms';
+  WB.text('clock','t = '+now.toFixed(1)+' ms');
   ['POWERUP','START_CONV','MEASURE'].forEach(k=>tg('s'+k,U.ambState===k));
-  const rm=U.amb===null?'room light: not read yet':'last reading: '+U.amb+(U.amb>50?' (above 50)':' (50 or below)');$('sRoom').textContent=rm;
+  const rm=U.amb===null?'room light: not read yet':'last reading: '+U.amb+(U.amb>50?' (above 50)':' (50 or below)');WB.text('sRoom',rm);
   tg('sOFF',!U.enabled);tg('sON',U.enabled&&!U.reading);tg('sRD',U.reading);
-  const lv=U.live,mx=255;['U','D','L','R'].forEach((k,i)=>{const e=$('d'+k);e.setAttribute('fill',U.reading||U.shown>0?'rgba(201,115,31,'+Math.min(1,lv[i]/mx*1.1).toFixed(2)+')':'#fff');});
-  const on=performance.now()-U.txT<700;$('link').setAttribute('stroke',on?'#6a4fb3':'#c9d3cc');$('link').setAttribute('stroke-dasharray',on?'0':'5 4');
-  $('ambBox').textContent=U.amb===null?'light':String(U.amb);
+  const lv=U.live,mx=255;['U','D','L','R'].forEach((k,i)=>{WB.attr('d'+k,'fill',U.reading||U.shown>0?'rgba(201,115,31,'+Math.min(1,lv[i]/mx*1.1).toFixed(2)+')':'#fff');});
+  const on=performance.now()-U.txT<700;WB.attr('link','stroke',on?'#6a4fb3':'#c9d3cc');WB.attr('link','stroke-dasharray',on?'0':'5 4');
+  WB.text('ambBox',U.amb===null?'light':U.amb);
   const rows=[];for(let i=0;i<4;i++)rows.push((TEXT[U.lcd.top+i]||'').padEnd(24));
-  $('lcd').innerHTML='<div class="hd">'+WB.esc(('Light='+U.lcd.light+' Gesture='+U.lcd.gest).padEnd(24))+'</div>'+rows.map(WB.esc).join('\n');
-  $('bt').innerHTML=U.batches.length?U.batches.map(b=>b.skip?'<div>batch '+(b.k+1)+': '+b.n+' samples, skipped ('+b.skip+')</div>':'<div>batch '+(b.k+1)+': '+b.n+' samples &middot; L/R '+sgn(b.lr1)+'% &rarr; '+sgn(b.lr2)+'% (change '+sgn(b.lrD)+') &middot; U/D '+sgn(b.ud1)+'% &rarr; '+sgn(b.ud2)+'% (change '+sgn(b.udD)+') &middot; totals L/R '+sgn(b.lr)+', U/D '+sgn(b.ud)+'</div>').join('')+(U.result!=='none'||!U.reading&&U.cap&&U.cap.cap.length&&U.shown>=U.cap.nb?'<div><b>Result: '+U.result+'</b></div>':''):'<div style="color:var(--mute)">Batches appear here as the code reads them.</div>';
-  drawScope();drawRatio();drawTL(now);
+  WB.html('lcd','<div class="hd">'+WB.esc(('Light='+U.lcd.light+' Gesture='+U.lcd.gest).padEnd(24))+'</div>'+rows.map(WB.esc).join('\n'));
+  WB.html('bt',U.batches.length?U.batches.map(b=>b.skip?'<div>batch '+(b.k+1)+': '+b.n+' samples, skipped ('+b.skip+')</div>':'<div>batch '+(b.k+1)+': '+b.n+' samples &middot; L/R '+sgn(b.lr1)+'% &rarr; '+sgn(b.lr2)+'% (change '+sgn(b.lrD)+') &middot; U/D '+sgn(b.ud1)+'% &rarr; '+sgn(b.ud2)+'% (change '+sgn(b.udD)+') &middot; totals L/R '+sgn(b.lr)+', U/D '+sgn(b.ud)+'</div>').join('')+(U.result!=='none'||!U.reading&&U.cap&&U.cap.cap.length&&U.shown>=U.cap.nb?'<div><b>Result: '+U.result+'</b></div>':''):'<div style="color:var(--mute)">Batches appear here as the code reads them.</div>');
+  WB.paint('scope',[U.cap?U.cap.id:0,U.shown,U.batches.length].join(),drawScope);
+  WB.paint('ratio',[U.tot.lr,U.tot.ud].join(),drawRatio);
+  WB.paint('tl',(now/3).toFixed(0),()=>drawTL(now));
 }
-R=new WB.Runner({reset,step,time:()=>S.t,onItem,render,speed:1,lineMs:450});
+R=new WB.Runner({reset,step,time:()=>S.t,onItem,render,speed:1,lineMs:250,codes});
 WB.bindRun(R,{});
 R.reset();R.start();
 

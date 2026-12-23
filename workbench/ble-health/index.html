@@ -23,12 +23,13 @@ a{color:var(--teal)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="../../workbench/wb.css?v=3">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"></noscript>
+<link rel="stylesheet" href="../../workbench/wb.css?v=4">
 </head>
 <body>
 <style>
-.top{position:sticky;top:0;z-index:5;background:rgba(247,245,238,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top{position:sticky;top:0;z-index:5;background:rgba(247,245,238,.97);border-bottom:1px solid var(--line)}
 .top .in{max-width:1040px;margin:0 auto;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px 24px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;font:600 15px var(--font-body);color:var(--ink);text-decoration:none}
 .logo{width:30px;height:30px;border-radius:8px;background:var(--panel);display:grid;place-items:center}
@@ -106,7 +107,7 @@ a{color:var(--teal)}
       <span class="seg" id="mode" role="group" aria-label="Playback mode"><button data-v="follow" aria-pressed="true">Follow the code</button><button data-v="live" aria-pressed="false">Run live</button></span>
       <span class="clock" id="clock">t = 0 ms</span>
     </div>
-    <div class="btns" style="margin-top:8px"><label style="font-size:13px;color:var(--mute)">Code speed <select id="lineSpeed" class="wsel"><option value="1000">slow</option><option value="450" selected>normal</option><option value="150">fast</option></select></label>
+    <div class="btns" style="margin-top:8px"><label style="font-size:13px;color:var(--mute)">Code speed <select id="lineSpeed" class="wsel"><option value="900">slow</option><option value="250" selected>normal</option><option value="90">fast</option></select></label>
       <label style="font-size:13px;color:var(--mute)">Time speed <select id="speed" class="wsel"><option value="1">1x</option><option value="4">4x</option><option value="16" selected>16x</option><option value="64">64x</option></select></label></div>
     <p class="note" style="margin-top:12px"><b>Follow the code</b> plays each measurement one line at a time and pauses the clock while it does. <b>Run live</b> lets time flow so you can watch the long sleeps and the battery chart. Try 16x.</p>
   </section>
@@ -172,7 +173,7 @@ a{color:var(--teal)}
 </main>
 <style>footer{max-width:1040px;margin:0 auto;padding:34px 20px 52px;color:var(--mute);font-size:14px}</style>
 <footer>&copy; 2026 Pradyumna Gudluru. Opinions and projects are my own.</footer>
-<script src="../../workbench/wb.js?v=3"></script>
+<script src="../../workbench/wb.js?v=4"></script>
 <script>
 
 const $=WB.$,f2=Math.fround;
@@ -207,6 +208,7 @@ function doSched(t0,first){
   R.push({t:t+0.5,task:'s',key:'idle',kind:'m',fn:()=>{U.state='idle';U.mcu='EM3 deep sleep';},say:'Goes to <b>idle</b> and sleeps in EM3. Only the timer keeps running.'});
   S.ph='idle';S.idleStart=t+0.5;S.nextWake=S.idleStart+iv;
 }
+let ppgId=0;
 const seg=(t0,t1,mA,k)=>S.seg.push({t0,t1,mA,k});
 function burst(t0){
   const t=sched(t0);let off=0;S.ph='burst';
@@ -240,10 +242,12 @@ function burst(t0){
     const hz=P.hr/60,ACir=DCir*acR,ACrd=DCrd*acR*rr;
     for(let i=0;i<n;i++){const tt=i/fs,ph=(tt*hz+ph0)%1,p=Math.exp(-Math.pow((ph-0.25)/0.11,2)/2)+0.18*Math.exp(-Math.pow((ph-0.6)/0.09,2)/2);const nz=P.ns/100;ir[i]=DCir+ACir*(p-0.4)+gauss()*ACir*nz*0.6;rd[i]=DCrd+ACrd*(p-0.4)+gauss()*ACrd*nz*0.6;}
     /* simplified detector */
-    const k=10,d=new Array(n).fill(0);for(let i=k;i<n;i++)d[i]=ir[i]-ir[i-k];
-    let mxI=-1e9,sum=0;for(const v of ir){mxI=Math.max(mxI,v);sum+=v;}const meanI=sum/n,lvl=meanI+0.45*(mxI-meanI);
-    const beats=[];let lastB=-1e9;
-    for(let i=k+1;i<n;i++){if(d[i-1]>0&&d[i]<=0&&ir[i]>lvl){const tm=i/fs*1000;if(tm-lastB>300){beats.push(i-Math.round(k/2));lastB=tm;}}}
+    /* light smoothing (9 samples, 22 ms) so motion noise does not look like extra beats */
+    const sm=new Array(n);let acc=0;for(let i=0;i<n;i++){acc+=ir[i];if(i>=9)acc-=ir[i-9];sm[i]=acc/Math.min(9,i+1);}
+    const k=10;let mxI=-1e9,sum=0;for(const v of sm){mxI=Math.max(mxI,v);sum+=v;}const meanI=sum/n,lvl=meanI+0.45*(mxI-meanI);
+    /* a beat is the top of a ripple; tops closer than 300 ms (minus one 2.5 ms sample, so exactly 200 bpm still counts) are noise */
+    const beats=[],gapMin=Math.round(300*fs/1000)-3;
+    for(let i=k+1;i<n;i++){if(sm[i-1]-sm[i-1-k]>0&&sm[i]-sm[i-k]<=0&&sm[i]>lvl){let b=i;for(let q=i-k;q<i;q++)if(sm[q]>sm[b])b=q;if(!beats.length||b-beats[beats.length-1]>=gapMin)beats.push(b);}}
     const iv2=[];for(let i=1;i<beats.length;i++)iv2.push((beats[i]-beats[i-1])/fs*1000);
     if(iv2.length){const m=iv2.reduce((a,b)=>a+b,0)/iv2.length;bpm=Math.round(60000/m);}
     okB=bpm>=50&&bpm<=200;
@@ -251,11 +255,11 @@ function burst(t0){
     const pp=a=>Math.max(...a)-Math.min(...a),acI=pp(ir)/2,acRr=pp(rd)/2;
     const r=(acRr/dcR)/(acI/dcI);spo2=Math.max(0,Math.min(100,1.5958422*r*r-16.3068*r+110.6898));
     const dec=[];for(let i=0;i<n;i+=4)dec.push([ir[i],rd[i]]);
-    const ppg={dec,beats:beats.map(b=>b/4),dI:dcI,dR:dcR,aI:acI,aR:acRr,n:dec.length};
+    const ppg={dec,id:++ppgId,beats:beats.map(b=>(b-4)/4),dI:dcI,dR:dcR,aI:acI,aR:acRr,n:dec.length};
     E('m','f',0.05,{begin:1,kind:'a',fn:()=>{U.state='rcv_max';},say:'Red light level is <b>'+Math.round(dcR)+'</b>, above 10000: a finger is on the sensor.'});
     E('m','s',SETTLE,{kind:'a',fn:()=>{U.stage=0;U.ppg=null;},say:'Waits 500 ms for the reading to settle after the finger lands.'});
     E('m','r',WIN,{kind:'a',fn:()=>{U.ppg=ppg;U.stage=1;},say:'Collects <b>3 seconds</b> of red and infrared samples (modeled at 400 per second). The big steady level is the tissue. The small ripple is blood pulsing.'});
-    E('m','d',0.5,{kind:'a',fn:()=>{U.stage=2;},say:'Subtracts each sample from one 25 ms earlier. Where the rise turns into a fall near the top of a ripple, there is a pulse peak.'});
+    E('m','d',0.5,{kind:'a',fn:()=>{U.stage=2;},say:'Smooths the signal lightly, then subtracts each sample from one 25 ms earlier. Where the rise turns into a fall near the top of a ripple, there is a pulse peak.'});
     E('m','b',0.2,{kind:'a',fn:()=>{U.stage=3;},say:'Found <b>'+beats.length+' beats</b>. Gaps under 300 ms would be thrown out as noise.'});
     E('m','h',0.05,{kind:'a',say:iv2.length?'Average gap between beats is '+Math.round(iv2.reduce((a,b)=>a+b,0)/iv2.length)+' ms, so 60000 &divide; '+Math.round(iv2.reduce((a,b)=>a+b,0)/iv2.length)+' = <b>'+bpm+' bpm</b>. '+(okB?'That is inside 50&ndash;200, so it is accepted.':'<b>Outside 50&ndash;200, so the code rejects it</b> and reports 0.'):'Fewer than two beats, so no heart rate.'});
     E('m','q',0.05,{kind:'a',fn:()=>{U.stage=4;},say:'Red: AC '+Math.round(acRr)+' / DC '+Math.round(dcR)+'. Infrared: AC '+Math.round(acI)+' / DC '+Math.round(dcI)+'. Ratio of ratios r = <b>'+r.toFixed(3)+'</b>.'});
@@ -279,36 +283,29 @@ function step(){
     if(S.conn){seg(t,t+2,8,'radio');S.nextRadio=t+CONNINT*5;}
     else{seg(t,t+6.4,RADIO,'radio');S.nextRadio=t+S.adv;}
   }
+  if(S.cmds.length>1)S.cmds=S.cmds.filter((c,i,a)=>a.lastIndexOf(c)===i);
   while(S.cmds.length){const c=S.cmds.shift();
     if(c==='iv'&&S.conn){S.iv=P.iv*1000;if(S.ph==='idle'){S.nextWake=S.idleStart+S.iv;R.push({t:sched(t),task:'s',key:'sched',begin:1,kind:'m',say:'<b>Phone wrote a new interval: '+P.iv+' s.</b> COUNT_REQUIRED becomes '+(S.iv/10)+' ticks.'});R.push({t:sched(t)+0.3,task:'s',key:'idle',end:1,kind:'m',say:'Back to counting ticks.'});}}
     if(c==='conn'){const on=P.conn;S.conn=on;S.nextRadio=t+5;
       R.push({t:sched(t),task:'s',key:'idle',kind:'m',say:on?'<b>Phone connected.</b> The board stops advertising and uses connection events instead.':'<b>Phone disconnected.</b> The board goes back to advertising every '+S.adv+' ms.'});
-      if(on&&S.ph==='sched')doSched(t);}
+      if(on&&S.ph==='sched')doSched(t);else if(on&&S.iv!==P.iv*1000)S.cmds.push('iv');}
     if(c==='adv')S.adv=P.adv;
   }
   if(S.ph==='idle'&&t>=S.nextWake)burst(t);
   /* fold old segments into accumulators */
   const lo=t-30000;while(S.seg.length&&S.seg[0].t1<lo){const g=S.seg.shift();S.acc[g.k]+=g.mA*(g.t1-g.t0);}
 }
-function onItem(it){
-  if(it.quiet){if(it.fn)it.fn();return;}
-  const cv=codes[it.task];
-  if(it.begin){cv.begin();cv.status('running','run');}
-  cv.mark(it.key);
-  if(it.fn)it.fn();
-  if(it.say)feed.say(it.kind||it.task,it.say,'t = '+(it.t/1000).toFixed(2)+' s');
-  if(it.end)cv.idle();
-}
+const onItem=WB.player({codes,feed,stamp:t=>'t = '+(t/1000).toFixed(2)+' s'});
 /* inputs */
-WB.slider('iv',v=>v+' s',v=>{P.iv=v;S.cmds.push('iv');});
-WB.slider('tc',v=>(v/10).toFixed(1)+' \u00b0C',v=>{P.tc=v/10;});
-WB.slider('mm',v=>v+' mmHg',v=>{P.mm=v;});
-WB.slider('hr',v=>v+' bpm'+((v<50)?' (code rejects)':''),v=>{P.hr=v;});
-WB.slider('sp',v=>v+' %',v=>{P.sp=v;});
-WB.slider('ns',v=>v+' %',v=>{P.ns=v;});
+WB.slider('iv',v=>v+' s',v=>{P.iv=v;S.cmds.push('iv');R.interrupt();});
+WB.slider('tc',v=>(v/10).toFixed(1)+' \u00b0C',v=>{P.tc=v/10;R.interrupt();});
+WB.slider('mm',v=>v+' mmHg',v=>{P.mm=v;R.interrupt();});
+WB.slider('hr',v=>v+' bpm'+((v<50)?' (code rejects)':''),v=>{P.hr=v;R.interrupt();});
+WB.slider('sp',v=>v+' %',v=>{P.sp=v;R.interrupt();});
+WB.slider('ns',v=>v+' %',v=>{P.ns=v;R.interrupt();});
 WB.slider('adv',v=>v+' ms',v=>{P.adv=v;S.cmds.push('adv');});
-WB.toggle('finger',on=>{P.finger=on;});
-WB.toggle('conn',on=>{P.conn=on;S.cmds.push('conn');});
+WB.toggle('finger',on=>{P.finger=on;R.interrupt();});
+WB.toggle('conn',on=>{P.conn=on;S.cmds.push('conn');R.interrupt();});
 /* drawing */
 const C=n=>WB.css(n);
 function drawPpg(){
@@ -351,29 +348,31 @@ function drawCur(now){
 function setSplit(a,now){
   const slp=SLEEP*now,tot=a.mcu+a.led+a.radio+slp||1;
   const row=(n,v,col)=>'<div class="row"><span>'+n+'</span><div class="bar"><div style="width:'+(v/tot*100).toFixed(1)+'%;background:'+col+'"></div></div><span>'+(v/tot*100).toFixed(1)+'%</span></div>';
-  $('split').innerHTML='<div style="font:600 12px var(--font-mono)">Share of charge used</div>'+row('MCU awake',a.mcu,C('--teal'))+row('Pulse LEDs',a.led,C('--amber'))+row('Radio',a.radio,'#6a4fb3')+row('Sleep',slp,'#9aa7a0');
+  WB.html('split','<div style="font:600 12px var(--font-mono)">Share of charge used</div>'+row('MCU awake',a.mcu,C('--teal'))+row('Pulse LEDs',a.led,C('--amber'))+row('Radio',a.radio,'#6a4fb3')+row('Sleep',slp,'#9aa7a0'));
   return tot;
 }
 function render(now){
-  $('clock').textContent='t = '+(now/1000).toFixed(2)+' s';
-  STATES.forEach(s=>{const e=$('q_'+s);e.classList.toggle('hl',U.state===s);});
-  $("emode").textContent=U.mcu==='EM1 awake'?'EM1 awake, measuring':'EM3 deep sleep';
-  $("emode").style.color=U.mcu==='EM1 awake'?C('--amber'):C('--teal');
-  $('hMcu').textContent='EFR32BG13 \u00b7 '+(U.mcu==='EM1 awake'?'awake (EM1)':'asleep (EM3)');
-  const ids={tmp:'hTmp',mpr:'hMpr',max:'hMax'};Object.entries(ids).forEach(([k,id])=>$(id).setAttribute('fill',U.hw===k?'rgba(217,138,31,.45)':'#fff'));
-  const on=performance.now()-U.txT<900;$('hLink').setAttribute('stroke',on?'#6a4fb3':(S.conn?'#7fb8b6':'#c9d3cc'));$('hLink').setAttribute('stroke-dasharray',on?'0':(S.conn?'0':'5 4'));
-  $('hPhone').textContent=S.conn?'phone\nconnected':'phone';$('hPhone').textContent=S.conn?'connected':'not connected';
-  if(S.ph==='idle'){const total=S.nextWake-S.idleStart,el=Math.max(0,Math.min(total,now-S.idleStart));$('prog').style.width=(el/total*100)+'%';$('cnt').textContent='tick '+Math.floor(el/10)+' / '+Math.round(total/10);$('progNote').textContent='Counting 10 ms timer ticks until the next measurement ('+((total-el)/1000).toFixed(1)+' s to go).';}
-  else if(S.ph==='burst'){$('prog').style.width='100%';$('prog').style.background=C('--amber');$('cnt').textContent='measuring';$('progNote').textContent='Awake: running one pass through the sensor states.';}
-  else{$('prog').style.width='0%';$('cnt').textContent='';$('progNote').textContent=S.conn?'Waiting for the schedule from the phone.':'Waiting for a phone to connect and set the schedule.';}
-  if(S.ph==='idle')$('prog').style.background=C('--teal');
-  const r=U.res;$('res').innerHTML=r?['<div class="stat"><b>Temperature</b><span>'+r.C+' \u00b0C / '+r.F+' \u00b0F</span></div>','<div class="stat"><b>Pressure</b><span>'+r.mm+' mmHg</span></div>','<div class="stat"><b>Heart rate</b><span>'+(r.bpm?r.bpm+' bpm':'invalid')+'</span>'+(r.why&&!r.bpm?'<small>'+r.why+'</small>':'')+'</div>','<div class="stat"><b>SpO2</b><span>'+(r.spo2?r.spo2+' %':'invalid')+'</span></div>','<div class="stat"><b>Sent to phone</b><span>'+(U.sent?'yes':'no')+'</span></div>'].join(''):'<div class="stat"><b>Results</b><span>none yet</span><small>they appear after the first pass</small></div>';
+  const awakeNow=U.mcu==='EM1 awake';
+  WB.text('clock','t = '+(now/1000).toFixed(2)+' s');
+  STATES.forEach(s=>WB.cls('q_'+s,'hl',U.state===s));
+  WB.text('emode',awakeNow?'EM1 awake, measuring':'EM3 deep sleep');
+  WB.style('emode','color',awakeNow?C('--amber'):C('--teal'));
+  WB.text('hMcu','EFR32BG13 \u00b7 '+(awakeNow?'awake (EM1)':'asleep (EM3)'));
+  [['tmp','hTmp'],['mpr','hMpr'],['max','hMax']].forEach(([k,id])=>WB.attr(id,'fill',U.hw===k?'rgba(217,138,31,.45)':'#fff'));
+  const on=performance.now()-U.txT<900;WB.attr('hLink','stroke',on?'#6a4fb3':(S.conn?'#7fb8b6':'#c9d3cc'));WB.attr('hLink','stroke-dasharray',on||S.conn?'0':'5 4');
+  WB.text('hPhone',S.conn?'connected':'no phone');
+  WB.style('prog','background',awakeNow?C('--amber'):C('--teal'));
+  if(awakeNow){WB.style('prog','width','100%');WB.text('cnt','measuring');WB.text('progNote','Awake: running one pass through the sensor states.');}
+  else if(S.ph==='idle'){const total=S.nextWake-S.idleStart,el=Math.max(0,Math.min(total,now-S.idleStart));WB.style('prog','width',(el/total*100).toFixed(1)+'%');WB.text('cnt','tick '+Math.floor(el/10)+' / '+Math.round(total/10));WB.text('progNote','Counting 10 ms timer ticks until the next measurement ('+((total-el)/1000).toFixed(1)+' s to go).');}
+  else{WB.style('prog','width','0%');WB.text('cnt','');WB.text('progNote',S.conn?'Waiting for the schedule from the phone.':'Waiting for a phone to connect and set the schedule.');}
+  const r=U.res;WB.html('res',r?['<div class="stat"><b>Temperature</b><span>'+r.C+' \u00b0C / '+r.F+' \u00b0F</span></div>','<div class="stat"><b>Pressure</b><span>'+r.mm+' mmHg</span></div>','<div class="stat"><b>Heart rate</b><span>'+(r.bpm?r.bpm+' bpm':'invalid')+'</span>'+(r.why&&!r.bpm?'<small>'+r.why+'</small>':'')+'</div>','<div class="stat"><b>SpO2</b><span>'+(r.spo2?r.spo2+' %':'invalid')+'</span></div>','<div class="stat"><b>Sent to phone</b><span>'+(U.sent?'yes':'no')+'</span></div>'].join(''):'<div class="stat"><b>Results</b><span>none yet</span><small>they appear after the first pass</small></div>');
   const a=integ(now),tot=setSplit(a,now);
-  const avg=now>0?tot/now:0;$('avg').textContent=avg>=1?avg.toFixed(2)+' mA':(avg*1000).toFixed(0)+' \u00b5A';
-  const awake=a.mcu/AWAKE;$('slp').textContent=now>0?Math.max(0,100-awake/now*100).toFixed(1)+' %':'-';
-  drawPpg();drawCur(now);
+  const avg=now>0?tot/now:0;WB.text('avg',avg>=1?avg.toFixed(2)+' mA':(avg*1000).toFixed(0)+' \u00b5A');
+  const awake=a.mcu/AWAKE;WB.text('slp',now>0?Math.max(0,100-awake/now*100).toFixed(1)+' %':'-');
+  WB.paint('ppg',[U.ppg?U.ppg.id:0,U.stage,U.state==='rcv_max'].join(),drawPpg);
+  WB.paint('cur',(now/12).toFixed(0),()=>drawCur(now));
 }
-R=new WB.Runner({reset,step,time:()=>S.t,onItem,render,speed:16,lineMs:450});
+R=new WB.Runner({reset,step,time:()=>S.t,onItem,render,speed:16,lineMs:250,codes,canStep:()=>{if(S.ph!=='sched'||S.cmds.length)return true;feed.say('m','<b>Nothing to step through yet.</b> Turn on <b>Phone connected</b> so the board gets its schedule.');return false;}});
 WB.bindRun(R,{});
 R.reset();R.start();
 
