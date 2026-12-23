@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>About, Pradyumna Gudluru</title>
-<meta name="claude:search" content="About page of an embedded systems engineer's portfolio with a vertical timeline from 2014 to today mixing education, internships and jobs, filter buttons for work or education, awards and contact links. Light graph-paper notebook look.">
+<meta name="claude:search" content="About page of an embedded systems engineer's portfolio with a vertical timeline from 2014 to today mixing education, internships and jobs, filter buttons for work or education, and contact links. Light graph-paper notebook look.">
 <style>
 /* Layout idea: same graph-paper notebook as the home page; a single vertical timeline with a teal work lane and an amber education lane. */
 :root{
@@ -58,13 +58,14 @@ a{color:var(--teal)}
 <style>
 .intro{padding-block:52px 18px;display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center}
 @media (max-width:640px){.intro{grid-template-columns:1fr;gap:16px}}
-.mono-av{width:104px;height:104px;border-radius:22px;background:var(--panel);border:1.5px solid var(--ink);box-shadow:5px 5px 0 var(--ink);display:grid;place-items:center;font:600 34px var(--font-mono);color:var(--amber)}
+.me{width:148px;height:148px;border-radius:24px;border:1.5px solid var(--ink);box-shadow:5px 5px 0 var(--ink);object-fit:cover;background:var(--panel);display:block}
+@media (max-width:640px){.me{width:120px;height:120px}}
 .intro h1{font-size:clamp(32px,6vw,48px);letter-spacing:-.025em;font-weight:700}
 .intro .langs{font:500 13px var(--font-mono);margin-top:10px}
 .intro p{margin:12px 0 0;color:var(--mute);font-size:18px;max-width:62ch}
 </style>
 <section class="wrap intro">
-  <div class="mono-av" aria-hidden="true">PG</div>
+  <img class="me" src="pradyumna.jpg" width="148" height="148" alt="Portrait of Pradyumna Gudluru, outdoors at sunset" fetchpriority="high">
   <div>
     <p class="eyebrow">About</p>
     <h1>A problem solver, from silicon to systems.</h1>
@@ -135,24 +136,9 @@ a{color:var(--teal)}
 </section>
 
 <style>
-.aw{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:20px}
-.aw .box{box-shadow:4px 4px 0 var(--ink)}
-.aw h3{font-size:16px;margin-bottom:6px}
-.aw p{margin:0;color:var(--mute);font-size:15px}
 section.block{padding-block:48px 8px}
 h2.s{font-size:28px;letter-spacing:-.01em}
 </style>
-<section class="wrap block" aria-labelledby="awh">
-  <p class="eyebrow">Recognition</p>
-  <h2 id="awh" class="s">Awards</h2>
-  <div class="aw">
-    <div class="box"><h3>Proof of concept accepted for production</h3><p>A battery management system proof of concept I built was accepted for a future production vehicle.</p></div>
-    <div class="box"><h3>Two awards for critical fixes</h3><p>Recognized twice for independently resolving critical, customer-escalated firmware issues.</p></div>
-    <div class="box"><h3>Stellar Performer Award</h3><p>Hyundai MOBIS.</p></div>
-    <div class="box"><h3>Team Innovation Award</h3><p>Hyundai MOBIS.</p></div>
-  </div>
-</section>
-
 <style>
 .contact{margin:48px 0 0;background:var(--panel);color:var(--panel-ink);border:1.5px solid var(--ink);border-radius:16px;box-shadow:6px 6px 0 var(--ink);padding:26px;display:grid;gap:12px}
 .contact h2{color:#fff;font-size:26px}
