@@ -91,7 +91,7 @@ a{color:var(--teal)}
         <div class="ctl"><label for="mm">Pressure</label><input id="mm" type="range" min="0" max="200" value="100"><output id="mmV"></output><small>What the pressure sensor sees.</small></div>
       </div>
       <div>
-        <div class="ctl"><label for="hr">Heart rate</label><input id="hr" type="range" min="40" max="200" value="72"><output id="hrV"></output><small>Try 45: the code rejects anything outside 50&ndash;200.</small></div>
+        <div class="ctl"><label for="hr">Heart rate</label><input id="hr" type="range" min="40" max="200" value="72"><output id="hrV"></output><small>Try 45: the code only accepts rates above 50 and below 200.</small></div>
         <div class="ctl"><label for="sp">Blood oxygen</label><input id="sp" type="range" min="80" max="100" value="97"><output id="spV"></output><small>The true SpO2 that the red and infrared light should reveal.</small></div>
         <div class="ctl"><label for="ns">Motion noise</label><input id="ns" type="range" min="0" max="60" value="5"><output id="nsV"></output><small>How much a moving finger corrupts the pulse signal.</small></div>
       </div>
@@ -165,7 +165,7 @@ a{color:var(--teal)}
       <li><b>What runs:</b> a JavaScript model of the state machine in my HealthMonotoringSystem project (built with a teammate): schedule read, idle in EM3, then temperature, pressure and pulse sensor states, then reporting. The conversions use the same formulas as my code: temperature divided by 128, the pressure counts to psi to mmHg chain, 60000 divided by the beat gap for heart rate, and the ratio-of-ratios polynomial for SpO2. The code shown above is simplified, not a copy of the source.</li>
       <li><b>Measured by me (Energy Profiler, EFR32BG13):</b> an advertising event peaks near 27 mA and averages about 5.8 mA over a 6.4 ms window, and the board sleeps at about 1.4 &micro;A between them.</li>
       <li><b>Modeled assumptions:</b> awake current of 3.5 mA, an extra 6 mA while the pulse sensor LEDs run, a 3.5 s pulse measurement (0.5 s to settle, 3 s of samples), short sensor conversion times, and a 75 ms connection interval with 4 events skippable when connected.</li>
-      <li><b>Simplified:</b> the pulse peak detector. The real code uses fixed raw-count thresholds; this one scales to the signal. The heart-rate limits (50&ndash;200 bpm, at least 300 ms between beats), the finger test (red above 10000) and the SpO2 formula are the real ones.</li>
+      <li><b>Simplified:</b> the pulse peak detector. The real code uses fixed raw-count thresholds; this one scales to the signal. The heart-rate limits (above 50 and below 200 bpm, more than 300 ms between beats), the finger test (red above 10000) and the SpO2 formula are the real ones.</li>
       <li><b>Not simulated:</b> BLE connection setup, the display, and battery chemistry.</li>
     </ul>
   </details>
@@ -185,7 +185,7 @@ const feed=new WB.Feed($('feed'),70);
 const codes={
  s:new WB.Code($('cS'),{title:'System state machine',file:'one pass of the main loop',lines:[['sched','sched_time: ask the phone how often to measure','COUNT = seconds x 1000 / 10 ms'],['idle','idle: sleep in EM3, count 10 ms timer ticks',''],['wake','when the count is reached: leave EM3, enter EM1','wake up'],['tmp','req_tmp, rcv_tmp: read temperature',''],['mpr','req_mpr, rcv_mpr: read pressure',''],['max','req_max, rcv_max: read pulse and SpO2',''],['disp','data_display: report the four results','BLE'],['back','leave EM1, return to EM3, go to idle','sleep again']]}),
  t:new WB.Code($('cT'),{title:'Temperature and pressure',file:'two small sensor reads',lines:[['ts','start a one-shot reading on the temperature sensor',''],['tw','  wait 1.5 ms for it to convert',''],['tr','  read the 16-bit result',''],['tc','  celsius = raw / 128','whole degrees'],['tf','  fahrenheit = celsius * 9 / 5 + 32',''],['ps','trigger a pressure reading',''],['pr','  read 24-bit counts',''],['pp','  psi = (counts - 0x19999A) * 25 / (0xE66666 - 0x19999A)',''],['pm','  mmHg = psi * 2.03602 * 25.4 - 620','']]}),
- m:new WB.Code($('cM'),{title:'Pulse and SpO2',file:'MAX30101, the long one',lines:[['f','wait for a finger: red light level > 10000','give up after 200 polls'],['s','  settle for 500 ms',''],['r','  collect 3 s of red and infrared samples',''],['d','  differentiate to find each pulse peak',''],['b','  note the time of each beat','ignore gaps under 300 ms'],['h','  bpm = 60000 / ms between beats','valid only 50 to 200'],['q','  r = (AC / DC red) / (AC / DC infrared)','ratio of ratios'],['o','  SpO2 = 1.5958*r*r - 16.3068*r + 110.6898',''],['x','  hand the results to data_display','']]})
+ m:new WB.Code($('cM'),{title:'Pulse and SpO2',file:'MAX30101, the long one',lines:[['f','wait for a finger: red light level > 10000','give up after 200 polls'],['s','  settle for 500 ms',''],['r','  collect 3 s of red and infrared samples',''],['d','  differentiate to find each pulse peak',''],['b','  note the time of each beat','ignore gaps of 300 ms or less'],['h','  bpm = 60000 / ms between beats','valid only above 50, below 200'],['q','  r = (AC / DC red) / (AC / DC infrared)','ratio of ratios'],['o','  SpO2 = 1.5958*r*r - 16.3068*r + 110.6898',''],['x','  hand the results to data_display','']]})
 };
 function gauss(){let u=0,v=0;while(!u)u=Math.random();v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
 const chips=$('states');chips.innerHTML=STATES.map((s,i)=>(i?'<span class="arr">&rarr;</span>':'')+'<span class="tag" id="q_'+s+'">'+s+'</span>').join('');
@@ -242,29 +242,32 @@ function burst(t0){
     const hz=P.hr/60,ACir=DCir*acR,ACrd=DCrd*acR*rr;
     for(let i=0;i<n;i++){const tt=i/fs,ph=(tt*hz+ph0)%1,p=Math.exp(-Math.pow((ph-0.25)/0.11,2)/2)+0.18*Math.exp(-Math.pow((ph-0.6)/0.09,2)/2);const nz=P.ns/100;ir[i]=DCir+ACir*(p-0.4)+gauss()*ACir*nz*0.6;rd[i]=DCrd+ACrd*(p-0.4)+gauss()*ACrd*nz*0.6;}
     /* simplified detector */
-    /* light smoothing (9 samples, 22 ms) so motion noise does not look like extra beats */
-    const sm=new Array(n);let acc=0;for(let i=0;i<n;i++){acc+=ir[i];if(i>=9)acc-=ir[i-9];sm[i]=acc/Math.min(9,i+1);}
-    const k=10;let mxI=-1e9,sum=0;for(const v of sm){mxI=Math.max(mxI,v);sum+=v;}const meanI=sum/n,lvl=meanI+0.45*(mxI-meanI);
-    /* a beat is the top of a ripple; tops closer than 300 ms (minus one 2.5 ms sample, so exactly 200 bpm still counts) are noise */
-    const beats=[],gapMin=Math.round(300*fs/1000)-3;
-    for(let i=k+1;i<n;i++){if(sm[i-1]-sm[i-1-k]>0&&sm[i]-sm[i-k]<=0&&sm[i]>lvl){let b=i;for(let q=i-k;q<i;q++)if(sm[q]>sm[b])b=q;if(!beats.length||b-beats[beats.length-1]>=gapMin)beats.push(b);}}
-    const iv2=[];for(let i=1;i<beats.length;i++)iv2.push((beats[i]-beats[i-1])/fs*1000);
+    /* the MAX30101 is set to average 4 samples (FIFO config 0x50) */
+    const sm=new Array(n);let acc=0;for(let i=0;i<n;i++){acc+=ir[i];if(i>=4)acc-=ir[i-4];sm[i]=acc/Math.min(4,i+1);}
+    const k=10;let mxI=-1e9,mnI=1e9,sum=0;for(const v of sm){mxI=Math.max(mxI,v);mnI=Math.min(mnI,v);sum+=v;}const meanI=sum/n,lvl=meanI+0.45*(mxI-meanI);
+    /* as in the firmware: a rise turning into a fall is a candidate top, and a steep fall after it confirms the beat.
+       The firmware's fall threshold is a fixed count; this one scales to the size of the ripple. */
+    const beats=[],fall=-0.08*(mxI-mnI);let top=-1,ld=0;
+    for(let i=k+3;i<n;i++){const df=sm[i]-sm[i-k];if(ld>0&&df<=0&&sm[i]>lvl)top=i;if(df>0)top=-1;if(top>=0&&df<fall){beats.push(top-Math.round(k/2));top=-1;}ld=df;}
+    /* same rules as the firmware: gap over 300 ms, and a rate above 50 and below 200 */
+    const gaps=[];for(let i=1;i<beats.length;i++)gaps.push((beats[i]-beats[i-1])/fs*1000);
+    const iv2=gaps.filter(g=>g>300&&Math.trunc(60000/g)>50&&Math.trunc(60000/g)<200);
     if(iv2.length){const m=iv2.reduce((a,b)=>a+b,0)/iv2.length;bpm=Math.round(60000/m);}
-    okB=bpm>=50&&bpm<=200;
+    okB=iv2.length>0;
     const mean=a=>a.reduce((x,y)=>x+y,0)/a.length,dcI=mean(ir),dcR=mean(rd);
     const pp=a=>Math.max(...a)-Math.min(...a),acI=pp(ir)/2,acRr=pp(rd)/2;
     const r=(acRr/dcR)/(acI/dcI);spo2=Math.max(0,Math.min(100,1.5958422*r*r-16.3068*r+110.6898));
     const dec=[];for(let i=0;i<n;i+=4)dec.push([ir[i],rd[i]]);
-    const ppg={dec,id:++ppgId,beats:beats.map(b=>(b-4)/4),dI:dcI,dR:dcR,aI:acI,aR:acRr,n:dec.length};
+    const ppg={dec,id:++ppgId,beats:beats.map(b=>(b-1.5)/4),dI:dcI,dR:dcR,aI:acI,aR:acRr,n:dec.length};
     E('m','f',0.05,{begin:1,kind:'a',fn:()=>{U.state='rcv_max';},say:'Red light level is <b>'+Math.round(dcR)+'</b>, above 10000: a finger is on the sensor.'});
     E('m','s',SETTLE,{kind:'a',fn:()=>{U.stage=0;U.ppg=null;},say:'Waits 500 ms for the reading to settle after the finger lands.'});
     E('m','r',WIN,{kind:'a',fn:()=>{U.ppg=ppg;U.stage=1;},say:'Collects <b>3 seconds</b> of red and infrared samples (modeled at 400 per second). The big steady level is the tissue. The small ripple is blood pulsing.'});
-    E('m','d',0.5,{kind:'a',fn:()=>{U.stage=2;},say:'Smooths the signal lightly, then subtracts each sample from one 25 ms earlier. Where the rise turns into a fall near the top of a ripple, there is a pulse peak.'});
-    E('m','b',0.2,{kind:'a',fn:()=>{U.stage=3;},say:'Found <b>'+beats.length+' beats</b>. Gaps under 300 ms would be thrown out as noise.'});
-    E('m','h',0.05,{kind:'a',say:iv2.length?'Average gap between beats is '+Math.round(iv2.reduce((a,b)=>a+b,0)/iv2.length)+' ms, so 60000 &divide; '+Math.round(iv2.reduce((a,b)=>a+b,0)/iv2.length)+' = <b>'+bpm+' bpm</b>. '+(okB?'That is inside 50&ndash;200, so it is accepted.':'<b>Outside 50&ndash;200, so the code rejects it</b> and reports 0.'):'Fewer than two beats, so no heart rate.'});
+    E('m','d',0.5,{kind:'a',fn:()=>{U.stage=2;},say:'The sensor already averages every 4 samples. The code subtracts each sample from one 25 ms earlier. Where a rise turns into a steep fall, there is a pulse peak.'});
+    E('m','b',0.2,{kind:'a',fn:()=>{U.stage=3;},say:'Found <b>'+beats.length+' beats</b>. Gaps of 300 ms or less are thrown out as noise.'});
+    E('m','h',0.05,{kind:'a',say:iv2.length?iv2.length+' of '+gaps.length+' gaps pass the checks. They average '+Math.round(iv2.reduce((a,b)=>a+b,0)/iv2.length)+' ms, so 60000 &divide; '+Math.round(iv2.reduce((a,b)=>a+b,0)/iv2.length)+' = <b>'+bpm+' bpm</b>.':gaps.length?'<b>No gap gives a rate above 50 and below 200</b>, so the code rejects the reading and reports 0.':'Fewer than two beats, so no heart rate.'});
     E('m','q',0.05,{kind:'a',fn:()=>{U.stage=4;},say:'Red: AC '+Math.round(acRr)+' / DC '+Math.round(dcR)+'. Infrared: AC '+Math.round(acI)+' / DC '+Math.round(dcI)+'. Ratio of ratios r = <b>'+r.toFixed(3)+'</b>.'});
-    E('m','o',0.02,{kind:'a',say:'1.5958 &times; '+r.toFixed(3)+'&sup2; &minus; 16.3068 &times; '+r.toFixed(3)+' + 110.6898 = <b>'+spo2.toFixed(1)+'%</b>.'});
-    const rb=okB?bpm:0,rs=Math.round(spo2);
+    E('m','o',0.02,{kind:'a',say:'1.5958 &times; '+r.toFixed(3)+'&sup2; &minus; 16.3068 &times; '+r.toFixed(3)+' + 110.6898 = <b>'+spo2.toFixed(1)+'%</b>.'+(okB?'':' It is not reported, because no heartbeat passed the checks.')});
+    const rb=okB?bpm:0,rs=okB?Math.round(spo2):0; /* the firmware keeps SpO2 only with a valid beat */
     E('m','x',0.05,{end:1,kind:'a',fn:()=>{U.res=Object.assign(U.res||{},{bpm:rb,spo2:rs,why:okB?'':'heart rate out of range'});},say:'Hands '+rb+' bpm and '+rs+'% to data_display.'});
     seg(tMax,tMax+SETTLE+WIN,LED,'led');
     bpm=rb;spo2=rs;
@@ -300,7 +303,7 @@ const onItem=WB.player({codes,feed,stamp:t=>'t = '+(t/1000).toFixed(2)+' s'});
 WB.slider('iv',v=>v+' s',v=>{P.iv=v;S.cmds.push('iv');R.interrupt();});
 WB.slider('tc',v=>(v/10).toFixed(1)+' \u00b0C',v=>{P.tc=v/10;R.interrupt();});
 WB.slider('mm',v=>v+' mmHg',v=>{P.mm=v;R.interrupt();});
-WB.slider('hr',v=>v+' bpm'+((v<50)?' (code rejects)':''),v=>{P.hr=v;R.interrupt();});
+WB.slider('hr',v=>v+' bpm'+((v<=50||v>=200)?' (code rejects)':''),v=>{P.hr=v;R.interrupt();});
 WB.slider('sp',v=>v+' %',v=>{P.sp=v;R.interrupt();});
 WB.slider('ns',v=>v+' %',v=>{P.ns=v;R.interrupt();});
 WB.slider('adv',v=>v+' ms',v=>{P.adv=v;S.cmds.push('adv');});
