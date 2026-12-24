@@ -4,107 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>An agent on the bench: the loop, Pradyumna Gudluru</title>
-<meta name="claude:search" content="An agent on the bench: the loop. Automate the loop, and keep the approval step.">
-<style>
-/* Layout idea: same graph-paper notebook as the home page; a single vertical timeline with a teal work lane and an amber education lane. */
-:root{
-  --bg:#f7f5ee; --paper:#fffdf8; --ink:#17211e; --mute:#5b6962; --line:#e1ddd0; --grid:#ece8da;
-  --teal:#0f7a78; --amber:#d98a1f; --panel:#0f1b19; --panel-ink:#cfe6dc; --panel-mute:#7fa092;
-  --font-body:'IBM Plex Sans',system-ui,sans-serif; --font-mono:'IBM Plex Mono',ui-monospace,monospace;
-  color-scheme:light;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;color:var(--ink);font:16px/1.6 var(--font-body);background-color:var(--bg);
-  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
-h1,h2,h3{text-wrap:balance;line-height:1.15;margin:0}
-a{color:var(--teal)}
-:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<meta name="description" content="Picture a test that fails at two in the morning. Here is how an agent could work it, and where a person stays in charge.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="An agent on the bench: the loop">
+<meta property="og:description" content="Picture a test that fails at two in the morning. Here is how an agent could work it, and where a person stays in charge.">
+<meta property="og:url" content="https://pradyumnagudluru.github.io/tinker-and-ponder/agent-on-the-bench/">
+<meta property="og:image" content="https://pradyumnagudluru.github.io/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<!-- This page moved into the single-page site. The redirect keeps old links working. -->
+<meta http-equiv="refresh" content="0; url=../../#agent-on-the-bench">
+<script>location.replace("../../#agent-on-the-bench")</script>
 </head>
-<body>
-<style>
-.top{position:sticky;top:0;z-index:5;background:rgba(247,245,238,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.top .in{max-width:1040px;margin:0 auto;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px 24px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:10px;font:600 15px var(--font-body);color:var(--ink);text-decoration:none}
-.logo{width:30px;height:30px;border-radius:8px;background:var(--panel);display:grid;place-items:center}
-.top nav{display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center}
-.top nav a,.top nav .soon{font-size:14px;color:var(--mute);text-decoration:none}
-.top nav a:hover,.top nav a[aria-current]{color:var(--teal)}
-.top nav a[aria-current]{font-weight:600}
-.soon{opacity:.6;cursor:default}
-.soon i{font:500 10px var(--font-mono);font-style:normal;border:1px solid var(--line);border-radius:99px;padding:1px 6px;margin-left:5px;background:var(--paper)}
-.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
-.eyebrow{font:500 12px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin:0 0 10px}
-.btn{display:inline-block;padding:10px 16px;border-radius:8px;border:1.5px solid var(--ink);text-decoration:none;font-weight:600;font-size:15px;color:var(--ink);background:var(--paper);box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s;cursor:pointer;font-family:var(--font-body)}
-.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
-.btn.pri{background:var(--teal);color:#fff}
-</style>
-<header class="top"><div class="in">
-  <a class="brand" href="../../"><span class="logo" aria-hidden="true"><svg width="20" height="14" viewBox="0 0 20 14"><path d="M1 8h3l2-6 3 10 2-8 2 4h6" fill="none" stroke="#d98a1f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Pradyumna Gudluru</a>
-  <nav aria-label="Main">
-    <a href="../../">Home</a>
-    <a href="../../projects/">Projects</a>
-    <a href="../../workbench/">Workbench</a>
-    <a href="../" aria-current="page">Tinker &amp; Ponder</a>
-    <a href="../../about/">About</a>
-  </nav>
-</div></header>
-
-<main>
-<style>
-.post{padding-block:44px 6px;max-width:720px}
-.back{display:inline-block;margin-bottom:18px;font:500 14px var(--font-mono);text-decoration:none}
-.post h1{font-size:clamp(28px,5.4vw,42px);letter-spacing:-.02em;font-weight:700}
-.post .lead{margin:14px 0 0;color:var(--ink);font-size:19px;line-height:1.55}
-.inshort{margin:22px 0 0;border:1.5px solid var(--ink);border-radius:12px;background:var(--paper);box-shadow:4px 4px 0 var(--teal);padding:14px 16px}
-.inshort b{font:600 12px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--teal);display:block;margin-bottom:6px}
-.inshort ul{margin:0;padding-left:20px}.inshort li{margin:3px 0}
-.fig{margin:24px 0;border:1.5px solid var(--ink);border-radius:12px;background:var(--paper);box-shadow:4px 4px 0 var(--ink);padding:12px 10px 8px}
-.fig svg{width:100%;height:auto;display:block}
-.fig .m{font-family:var(--font-mono)}
-.fig text{font-family:var(--font-body)}
-.fig text.m{font-family:var(--font-mono)}
-.fig figcaption{font:500 13px var(--font-mono);color:var(--mute);padding:8px 6px 0;text-align:center}
-.prose{margin-top:8px;font-size:17px}
-.prose h2{font-size:22px;margin:30px 0 8px;letter-spacing:-.01em}
-.prose p{margin:0 0 14px}
-.prose ul,.prose ol{margin:0 0 14px;padding-left:22px}
-.prose li{margin-bottom:6px}
-.tw{overflow-x:auto;margin:22px 0 18px;border:1.5px solid var(--ink);border-radius:12px;background:var(--paper);box-shadow:4px 4px 0 var(--ink)}
-.tw table{border-collapse:collapse;min-width:640px;width:100%;font-size:15px}
-.tw th,.tw td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
-.tw th{font:600 12px var(--font-mono);letter-spacing:.05em;text-transform:uppercase;background:#f1eedf}
-.tw tr:last-child td{border-bottom:0}
-.take{margin:30px 0 0;border:1.5px solid var(--ink);border-left:6px solid var(--amber);border-radius:10px;background:var(--paper);padding:14px 16px;box-shadow:4px 4px 0 var(--ink)}
-.take b{font:600 12px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--teal);display:block;margin-bottom:4px}
-.take p{margin:0}
-footer{max-width:1040px;margin:0 auto;padding:34px 20px 52px;color:var(--mute);font-size:14px}
-@media (max-width:640px){.tw{box-shadow:none;border:0;background:transparent}.tw table{min-width:0}.tw thead{display:none}.tw tr{display:block;background:var(--paper);border:1.5px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink);padding:10px 14px;margin-bottom:16px}.tw td{display:block;border:0;padding:4px 0}.tw td::before{content:attr(data-label);display:block;font:600 11px var(--font-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--teal)}}
-</style>
-<article class="wrap post">
-  <a class="back" href="../">&larr; Tinker &amp; Ponder</a>
-  <p class="eyebrow">Agentic AI one-pagers</p>
-  <h1>An agent on the bench: the loop</h1>
-  <p class="lead">Picture a test that fails at two in the morning. Here is how an agent could work it, and where a person stays in charge.</p>
-  <div class="inshort"><b>The short version</b><ul><li>The agent repeats four steps on its own.</li><li>It can run many times without a person.</li><li>A human approves before anything risky changes.</li></ul>
-</div>
-  <figure class="fig"><svg viewBox="0 0 360 244" role="img" aria-label="A loop of four steps the agent repeats on its own, followed by a fifth step where a human approves before anything risky changes"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L7 4L0 8z" fill="#17211e"/></marker></defs><rect x="24" y="20" width="128" height="42" rx="8" fill="#dff0ee" stroke="#0f7a78" stroke-width="1.5"/><text x="88.0" y="45.2" font-size="12" text-anchor="middle" font-weight="600" fill="#17211e">1  Run the test</text><rect x="208" y="20" width="128" height="42" rx="8" fill="#dff0ee" stroke="#0f7a78" stroke-width="1.5"/><text x="272.0" y="37.7" font-size="12" text-anchor="middle" font-weight="600" fill="#17211e">2  Read the log</text><text x="272.0" y="52.7" font-size="12" text-anchor="middle" font-weight="600" fill="#17211e">and the capture</text><rect x="208" y="108" width="128" height="42" rx="8" fill="#dff0ee" stroke="#0f7a78" stroke-width="1.5"/><text x="272.0" y="133.2" font-size="12" text-anchor="middle" font-weight="600" fill="#17211e">3  Propose a patch</text><rect x="24" y="108" width="128" height="42" rx="8" fill="#dff0ee" stroke="#0f7a78" stroke-width="1.5"/><text x="88.0" y="125.7" font-size="12" text-anchor="middle" font-weight="600" fill="#17211e">4  Rebuild</text><text x="88.0" y="140.7" font-size="12" text-anchor="middle" font-weight="600" fill="#17211e">and rerun</text><line x1="152" y1="41" x2="206" y2="41" stroke="#17211e" stroke-width="1.8" marker-end="url(#ah)"/><line x1="272" y1="64" x2="272" y2="106" stroke="#17211e" stroke-width="1.8" marker-end="url(#ah)"/><line x1="206" y1="129" x2="154" y2="129" stroke="#17211e" stroke-width="1.8" marker-end="url(#ah)"/><line x1="88" y1="106" x2="88" y2="64" stroke="#17211e" stroke-width="1.8" marker-end="url(#ah)"/><text x="180" y="88" font-size="11" text-anchor="middle" font-weight="600" fill="#5b6962" class="m">repeat</text><line x1="88" y1="152" x2="88" y2="184" stroke="#d98a1f" stroke-width="1.8" marker-end="url(#ah)"/><rect x="24" y="186" width="312" height="46" rx="8" fill="#fbebd0" stroke="#d98a1f" stroke-width="1.5" stroke-dasharray="5 4"/><text x="180.0" y="205.7" font-size="12" text-anchor="middle" font-weight="600" fill="#17211e">5  A human approves before hardware settings,</text><text x="180.0" y="220.7" font-size="12" text-anchor="middle" font-weight="600" fill="#17211e">safety code or the main branch</text></svg><figcaption>Steps 1 to 4 run by themselves. Step 5 keeps it safe.</figcaption></figure>
-  <div class="prose">
-<h2>Steps one to four</h2>
-<p>The agent runs the test against the firmware build. It reads the log and any instrument capture, such as a logic analyzer export. It states a hypothesis and proposes a patch. Then it rebuilds and reruns the test.</p>
-<p>If the test still fails, it loops again. That part needs no person.</p>
-<h2>Step five</h2>
-<p>Before it touches hardware settings, safety-related code or the main branch, the agent stops and asks. Steps one to four make it fast. Step five makes it safe.</p>
-  <div class="take"><b>Takeaway</b><p>Automate the loop, and keep the approval step.</p></div>
-  </div>
-</article>
-</main>
-<footer>&copy; 2026 Pradyumna Gudluru. Opinions and projects are my own.</footer>
-
-
-</body>
+<body><p>This page has moved. <a href="../../#agent-on-the-bench">Open it here</a>.</p></body>
 </html>

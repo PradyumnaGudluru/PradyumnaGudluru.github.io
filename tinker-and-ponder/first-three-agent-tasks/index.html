@@ -4,110 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Three first tasks to hand to an agent, Pradyumna Gudluru</title>
-<meta name="claude:search" content="Three first tasks to hand to an agent. Start where mistakes are cheap and easy to catch.">
-<style>
-/* Layout idea: same graph-paper notebook as the home page; a single vertical timeline with a teal work lane and an amber education lane. */
-:root{
-  --bg:#f7f5ee; --paper:#fffdf8; --ink:#17211e; --mute:#5b6962; --line:#e1ddd0; --grid:#ece8da;
-  --teal:#0f7a78; --amber:#d98a1f; --panel:#0f1b19; --panel-ink:#cfe6dc; --panel-mute:#7fa092;
-  --font-body:'IBM Plex Sans',system-ui,sans-serif; --font-mono:'IBM Plex Mono',ui-monospace,monospace;
-  color-scheme:light;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;color:var(--ink);font:16px/1.6 var(--font-body);background-color:var(--bg);
-  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
-h1,h2,h3{text-wrap:balance;line-height:1.15;margin:0}
-a{color:var(--teal)}
-:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<meta name="description" content="Don&#x27;t start by letting an agent change safety code. Start with three jobs where a mistake is cheap and easy to catch.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Three first tasks to hand to an agent">
+<meta property="og:description" content="Don&#x27;t start by letting an agent change safety code. Start with three jobs where a mistake is cheap and easy to catch.">
+<meta property="og:url" content="https://pradyumnagudluru.github.io/tinker-and-ponder/first-three-agent-tasks/">
+<meta property="og:image" content="https://pradyumnagudluru.github.io/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<!-- This page moved into the single-page site. The redirect keeps old links working. -->
+<meta http-equiv="refresh" content="0; url=../../#first-three-agent-tasks">
+<script>location.replace("../../#first-three-agent-tasks")</script>
 </head>
-<body>
-<style>
-.top{position:sticky;top:0;z-index:5;background:rgba(247,245,238,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.top .in{max-width:1040px;margin:0 auto;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px 24px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:10px;font:600 15px var(--font-body);color:var(--ink);text-decoration:none}
-.logo{width:30px;height:30px;border-radius:8px;background:var(--panel);display:grid;place-items:center}
-.top nav{display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center}
-.top nav a,.top nav .soon{font-size:14px;color:var(--mute);text-decoration:none}
-.top nav a:hover,.top nav a[aria-current]{color:var(--teal)}
-.top nav a[aria-current]{font-weight:600}
-.soon{opacity:.6;cursor:default}
-.soon i{font:500 10px var(--font-mono);font-style:normal;border:1px solid var(--line);border-radius:99px;padding:1px 6px;margin-left:5px;background:var(--paper)}
-.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
-.eyebrow{font:500 12px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin:0 0 10px}
-.btn{display:inline-block;padding:10px 16px;border-radius:8px;border:1.5px solid var(--ink);text-decoration:none;font-weight:600;font-size:15px;color:var(--ink);background:var(--paper);box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s;cursor:pointer;font-family:var(--font-body)}
-.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
-.btn.pri{background:var(--teal);color:#fff}
-</style>
-<header class="top"><div class="in">
-  <a class="brand" href="../../"><span class="logo" aria-hidden="true"><svg width="20" height="14" viewBox="0 0 20 14"><path d="M1 8h3l2-6 3 10 2-8 2 4h6" fill="none" stroke="#d98a1f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Pradyumna Gudluru</a>
-  <nav aria-label="Main">
-    <a href="../../">Home</a>
-    <a href="../../projects/">Projects</a>
-    <a href="../../workbench/">Workbench</a>
-    <a href="../" aria-current="page">Tinker &amp; Ponder</a>
-    <a href="../../about/">About</a>
-  </nav>
-</div></header>
-
-<main>
-<style>
-.post{padding-block:44px 6px;max-width:720px}
-.back{display:inline-block;margin-bottom:18px;font:500 14px var(--font-mono);text-decoration:none}
-.post h1{font-size:clamp(28px,5.4vw,42px);letter-spacing:-.02em;font-weight:700}
-.post .lead{margin:14px 0 0;color:var(--ink);font-size:19px;line-height:1.55}
-.inshort{margin:22px 0 0;border:1.5px solid var(--ink);border-radius:12px;background:var(--paper);box-shadow:4px 4px 0 var(--teal);padding:14px 16px}
-.inshort b{font:600 12px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--teal);display:block;margin-bottom:6px}
-.inshort ul{margin:0;padding-left:20px}.inshort li{margin:3px 0}
-.fig{margin:24px 0;border:1.5px solid var(--ink);border-radius:12px;background:var(--paper);box-shadow:4px 4px 0 var(--ink);padding:12px 10px 8px}
-.fig svg{width:100%;height:auto;display:block}
-.fig .m{font-family:var(--font-mono)}
-.fig text{font-family:var(--font-body)}
-.fig text.m{font-family:var(--font-mono)}
-.fig figcaption{font:500 13px var(--font-mono);color:var(--mute);padding:8px 6px 0;text-align:center}
-.prose{margin-top:8px;font-size:17px}
-.prose h2{font-size:22px;margin:30px 0 8px;letter-spacing:-.01em}
-.prose p{margin:0 0 14px}
-.prose ul,.prose ol{margin:0 0 14px;padding-left:22px}
-.prose li{margin-bottom:6px}
-.tw{overflow-x:auto;margin:22px 0 18px;border:1.5px solid var(--ink);border-radius:12px;background:var(--paper);box-shadow:4px 4px 0 var(--ink)}
-.tw table{border-collapse:collapse;min-width:640px;width:100%;font-size:15px}
-.tw th,.tw td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
-.tw th{font:600 12px var(--font-mono);letter-spacing:.05em;text-transform:uppercase;background:#f1eedf}
-.tw tr:last-child td{border-bottom:0}
-.take{margin:30px 0 0;border:1.5px solid var(--ink);border-left:6px solid var(--amber);border-radius:10px;background:var(--paper);padding:14px 16px;box-shadow:4px 4px 0 var(--ink)}
-.take b{font:600 12px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--teal);display:block;margin-bottom:4px}
-.take p{margin:0}
-footer{max-width:1040px;margin:0 auto;padding:34px 20px 52px;color:var(--mute);font-size:14px}
-@media (max-width:640px){.tw{box-shadow:none;border:0;background:transparent}.tw table{min-width:0}.tw thead{display:none}.tw tr{display:block;background:var(--paper);border:1.5px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink);padding:10px 14px;margin-bottom:16px}.tw td{display:block;border:0;padding:4px 0}.tw td::before{content:attr(data-label);display:block;font:600 11px var(--font-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--teal)}}
-</style>
-<article class="wrap post">
-  <a class="back" href="../">&larr; Tinker &amp; Ponder</a>
-  <p class="eyebrow">Agentic AI one-pagers</p>
-  <h1>Three first tasks to hand to an agent</h1>
-  <p class="lead">Don't start by letting an agent change safety code. Start with three jobs where a mistake is cheap and easy to catch.</p>
-  <div class="inshort"><b>The short version</b><ul><li>Log triage, test generation and datasheet Q&A.</li><li>All three are low risk and quick to verify.</li><li>Track time saved and wrong findings per week.</li></ul>
-</div>
-  <figure class="fig"><svg viewBox="0 0 360 210" role="img" aria-label="Three first tasks for an agent: log triage, test generation, and datasheet question answering"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L7 4L0 8z" fill="#17211e"/></marker></defs><rect x="8" y="8" width="344" height="56" rx="10" fill="#fffdf8" stroke="#17211e" stroke-width="1.5"/><circle cx="34" cy="36" r="14" fill="#d98a1f" stroke="#17211e" stroke-width="1.5"/><text x="34" y="41" font-size="14" text-anchor="middle" font-weight="700" fill="#17211e">1</text><text x="58" y="32" font-size="14" text-anchor="start" font-weight="700" fill="#17211e">Log triage</text><text x="58" y="51" font-size="11" text-anchor="start" font-weight="400" fill="#5b6962">Summarize a long log. Find the first real failure.</text><rect x="8" y="74" width="344" height="56" rx="10" fill="#fffdf8" stroke="#17211e" stroke-width="1.5"/><circle cx="34" cy="102" r="14" fill="#d98a1f" stroke="#17211e" stroke-width="1.5"/><text x="34" y="107" font-size="14" text-anchor="middle" font-weight="700" fill="#17211e">2</text><text x="58" y="98" font-size="14" text-anchor="start" font-weight="700" fill="#17211e">Test generation</text><text x="58" y="117" font-size="11" text-anchor="start" font-weight="400" fill="#5b6962">Draft test cases from a requirement, for review.</text><rect x="8" y="140" width="344" height="56" rx="10" fill="#fffdf8" stroke="#17211e" stroke-width="1.5"/><circle cx="34" cy="168" r="14" fill="#d98a1f" stroke="#17211e" stroke-width="1.5"/><text x="34" y="173" font-size="14" text-anchor="middle" font-weight="700" fill="#17211e">3</text><text x="58" y="164" font-size="14" text-anchor="start" font-weight="700" fill="#17211e">Datasheet Q&amp;A</text><text x="58" y="183" font-size="11" text-anchor="start" font-weight="400" fill="#5b6962">Answer register and timing questions with page cites.</text></svg><figcaption>Three low-risk starting points.</figcaption></figure>
-  <div class="prose">
-<h2>Log triage</h2>
-<p>Test logs are long and mostly boring. Ask the agent to summarize one and point to the first real failure. You can check its answer against the log in a minute.</p>
-<h2>Test generation</h2>
-<p>Give the agent a written requirement and ask it to draft test cases. A human reviews them, so a weak draft costs little.</p>
-<h2>Datasheet Q&A</h2>
-<p>Ask register and timing questions and require page citations. If it can't cite a page, don't trust the answer.</p>
-<h2>How to know it works</h2>
-<p>Track two numbers: time saved, and wrong findings per week. If the first rises and the second falls, give it a bigger job.</p>
-  <div class="take"><b>Takeaway</b><p>Start where mistakes are cheap and easy to catch.</p></div>
-  </div>
-</article>
-</main>
-<footer>&copy; 2026 Pradyumna Gudluru. Opinions and projects are my own.</footer>
-
-
-</body>
+<body><p>This page has moved. <a href="../../#first-three-agent-tasks">Open it here</a>.</p></body>
 </html>

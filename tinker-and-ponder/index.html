@@ -4,142 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tinker &amp; Ponder, Pradyumna Gudluru</title>
-<meta name="claude:search" content="Tinker and Ponder: practical notes from an embedded engineer on firmware and agentic AI for hardware teams.">
-<style>
-/* Layout idea: same graph-paper notebook as the home page; a single vertical timeline with a teal work lane and an amber education lane. */
-:root{
-  --bg:#f7f5ee; --paper:#fffdf8; --ink:#17211e; --mute:#5b6962; --line:#e1ddd0; --grid:#ece8da;
-  --teal:#0f7a78; --amber:#d98a1f; --panel:#0f1b19; --panel-ink:#cfe6dc; --panel-mute:#7fa092;
-  --font-body:'IBM Plex Sans',system-ui,sans-serif; --font-mono:'IBM Plex Mono',ui-monospace,monospace;
-  color-scheme:light;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;color:var(--ink);font:16px/1.6 var(--font-body);background-color:var(--bg);
-  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
-h1,h2,h3{text-wrap:balance;line-height:1.15;margin:0}
-a{color:var(--teal)}
-:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<meta name="description" content="Short, practical notes on building and testing hardware products, and on using AI in the process.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tinker &amp; Ponder">
+<meta property="og:description" content="Short, practical notes on building and testing hardware products, and on using AI in the process.">
+<meta property="og:url" content="https://pradyumnagudluru.github.io/tinker-and-ponder/">
+<meta property="og:image" content="https://pradyumnagudluru.github.io/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<!-- This page moved into the single-page site. The redirect keeps old links working. -->
+<meta http-equiv="refresh" content="0; url=../#tinker-and-ponder">
+<script>location.replace("../#tinker-and-ponder")</script>
 </head>
-<body>
-<style>
-.top{position:sticky;top:0;z-index:5;background:rgba(247,245,238,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.top .in{max-width:1040px;margin:0 auto;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px 24px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:10px;font:600 15px var(--font-body);color:var(--ink);text-decoration:none}
-.logo{width:30px;height:30px;border-radius:8px;background:var(--panel);display:grid;place-items:center}
-.top nav{display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center}
-.top nav a,.top nav .soon{font-size:14px;color:var(--mute);text-decoration:none}
-.top nav a:hover,.top nav a[aria-current]{color:var(--teal)}
-.top nav a[aria-current]{font-weight:600}
-.soon{opacity:.6;cursor:default}
-.soon i{font:500 10px var(--font-mono);font-style:normal;border:1px solid var(--line);border-radius:99px;padding:1px 6px;margin-left:5px;background:var(--paper)}
-.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
-.eyebrow{font:500 12px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin:0 0 10px}
-.btn{display:inline-block;padding:10px 16px;border-radius:8px;border:1.5px solid var(--ink);text-decoration:none;font-weight:600;font-size:15px;color:var(--ink);background:var(--paper);box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s;cursor:pointer;font-family:var(--font-body)}
-.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
-.btn.pri{background:var(--teal);color:#fff}
-</style>
-<header class="top"><div class="in">
-  <a class="brand" href="../"><span class="logo" aria-hidden="true"><svg width="20" height="14" viewBox="0 0 20 14"><path d="M1 8h3l2-6 3 10 2-8 2 4h6" fill="none" stroke="#d98a1f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Pradyumna Gudluru</a>
-  <nav aria-label="Main">
-    <a href="../">Home</a>
-    <a href="../projects/">Projects</a>
-    <a href="../workbench/">Workbench</a>
-    <a href="./" aria-current="page">Tinker &amp; Ponder</a>
-    <a href="../about/">About</a>
-  </nav>
-</div></header>
-
-<main>
-<style>
-.intro{padding-block:52px 10px}
-.intro h1{font-size:clamp(32px,6vw,48px);letter-spacing:-.025em;font-weight:700}
-.intro p{margin:12px 0 0;color:var(--mute);font-size:18px;max-width:62ch}
-.lanes{padding-block:30px 6px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
-.lane{background:var(--paper);border:1.5px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 var(--ink);padding:18px;display:flex;flex-direction:column;gap:8px}
-.lane .ic{width:44px;height:44px;border-radius:10px;border:1.5px solid var(--ink);background:#f1eedf;display:grid;place-items:center}
-.lane h3{font-size:19px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.lane p{margin:0;color:var(--mute);font-size:15px}
-.pill{font:500 11px var(--font-mono);border:1px solid var(--line);border-radius:99px;padding:2px 8px;background:var(--bg);color:var(--mute);white-space:nowrap}
-.latest{margin-top:34px;border:1.5px dashed #b9b4a3;border-radius:12px;padding:22px 20px;background:transparent}
-.latest h2{font-size:22px}
-.latest p{margin:8px 0 0;color:var(--mute);max-width:60ch}
-</style>
-<section class="wrap intro">
-  <p class="eyebrow">Firmware and agentic AI</p>
-  <h1>Tinker &amp; Ponder</h1>
-  <p>What I tinker with on the bench, and what I ponder afterwards. Short, practical notes on firmware and on agentic AI for hardware teams. Twelve posts to start.</p>
-</section>
-
-<style>
-.lh{font-size:26px;margin:34px 0 4px}
-.ld{margin:0 0 18px;color:var(--mute);max-width:60ch}
-.pcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
-.pc{background:var(--paper);border:1.5px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 var(--ink);padding:16px 18px;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit;transition:transform .14s,box-shadow .14s}
-.pc:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
-.pc h3{font-size:18px}
-.pc p{margin:0;color:var(--mute);font-size:15px}
-.pc .go{font:600 14px var(--font-body);color:var(--teal);margin-top:auto}
-</style>
-<style>
-.lh{font-size:26px;margin:34px 0 4px}
-.ld{margin:0 0 18px;color:var(--mute);max-width:60ch}
-.pcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
-.pc{background:var(--paper);border:1.5px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 var(--ink);padding:16px 18px;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit;transition:transform .14s,box-shadow .14s}
-.pc:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
-.pc h3{font-size:18px}
-.pc p{margin:0;color:var(--mute);font-size:15px}
-.pc .go{font:600 14px var(--font-body);color:var(--teal);margin-top:auto}
-</style>
-<section class="wrap lanes" aria-labelledby="lh0">
-<h2 id="lh0" class="sr" style="position:absolute;left:-9999px">All posts</h2>
-  <h2 class="lh">Bench notes</h2>
-  <p class="ld">Bugs that fought back, bring-up lessons and testing, written so the next person loses less time.</p>
-  <div class="pcs">
-    <a class="pc" href="logic-analyzer-with-ai/"><h3>Using a logic analyzer with AI</h3><p>Let AI read the capture, and stay the judge.</p><span class="go">Read &rarr;</span></a>
-    <a class="pc" href="reviewing-firmware-with-ai/"><h3>Reviewing firmware with AI</h3><p>Use it as a second reviewer, and ask for evidence.</p><span class="go">Read &rarr;</span></a>
-    <a class="pc" href="test-environment-that-grows/"><h3>A test environment that grows with the project</h3><p>Build the environment before the features that need it.</p><span class="go">Read &rarr;</span></a>
-    <a class="pc" href="how-hard-is-embedded-testing/"><h3>How hard is embedded testing, really?</h3><p>A flaky test is a finding, not an annoyance.</p><span class="go">Read &rarr;</span></a>
-    <a class="pc" href="the-v-model/"><h3>The V-model on one page</h3><p>Write the test when you write the requirement.</p><span class="go">Read &rarr;</span></a>
-    <a class="pc" href="mil-sil-pil-hil-vil/"><h3>MIL, SIL, PIL, HIL, VIL: a ladder, not a menu</h3><p>Find each bug on the cheapest rung that can show it.</p><span class="go">Read &rarr;</span></a>
-    <a class="pc" href="error-every-four-hours/"><h3>The communication error that showed up once every four hours</h3><p>Stress turns a rare bug into a frequent one.</p><span class="go">Read &rarr;</span></a>
-    <a class="pc" href="a-space-in-a-folder-name/"><h3>A space in a folder name cost me three days</h3><p>Check the boring things first.</p><span class="go">Read &rarr;</span></a>
-  </div>
-  <h2 class="lh">Agentic AI one-pagers</h2>
-  <p class="ld">One page each on how AI agents could help hardware and firmware teams: what works, what doesn't, and what to try first.</p>
-  <div class="pcs">
-    <a class="pc" href="what-agentic-means/"><h3>What "agentic" means for a hardware team</h3><p>An agent is a chatbot with tools, a loop and a leash.</p><span class="go">Read &rarr;</span></a>
-    <a class="pc" href="agent-on-the-bench/"><h3>An agent on the bench: the loop</h3><p>Automate the loop, and keep the approval step.</p><span class="go">Read &rarr;</span></a>
-    <a class="pc" href="where-agents-fail/"><h3>Where agents fail in embedded work</h3><p>Trust an agent in proportion to the evidence it shows.</p><span class="go">Read &rarr;</span></a>
-    <a class="pc" href="first-three-agent-tasks/"><h3>Three first tasks to hand to an agent</h3><p>Start where mistakes are cheap and easy to catch.</p><span class="go">Read &rarr;</span></a>
-  </div>
-</section>
-
-<style>
-.contact{margin:48px 0 0;background:var(--panel);color:var(--panel-ink);border:1.5px solid var(--ink);border-radius:16px;box-shadow:6px 6px 0 var(--ink);padding:26px;display:grid;gap:12px}
-.contact h2{color:#fff;font-size:26px}
-.contact p{margin:0;color:var(--panel-ink);max-width:56ch}
-.contact .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.contact .btn{background:var(--amber);color:#17211e;border-color:#000;box-shadow:3px 3px 0 #000}
-.contact .btn.alt{background:transparent;color:var(--panel-ink);border-color:var(--panel-mute);box-shadow:none}
-.mail{font:500 15px var(--font-mono);color:#fff}
-footer{max-width:1040px;margin:0 auto;padding:34px 20px 52px;color:var(--mute);font-size:14px}
-</style>
-<section class="wrap" id="contact">
-  <div class="contact">
-    <h2>Get in touch</h2>
-    <p>The easiest way to reach me is email or LinkedIn.</p>
-    <div class="row"><a class="btn" href="mailto:ram.gudluru@gmail.com">Email</a><a class="btn alt" href="https://www.linkedin.com/in/pradyumna-gudluru">LinkedIn</a><a class="btn alt" href="https://github.com/PradyumnaGudluru">GitHub</a><span class="mail">ram.gudluru@gmail.com</span></div>
-  </div>
-</section>
-</main>
-<footer>&copy; 2026 Pradyumna Gudluru. Opinions and projects are my own.</footer>
-
-
-</body>
+<body><p>This page has moved. <a href="../#tinker-and-ponder">Open it here</a>.</p></body>
 </html>
